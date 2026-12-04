@@ -11,7 +11,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
 header{background:var(--acc);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header h1{font-size:19px;margin:0;flex:1}
-nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 nav button{border:0;background:none;padding:7px 11px;border-radius:8px;cursor:pointer;font:inherit;color:var(--mut)}
 nav button.on{background:var(--acc2);color:var(--acc);font-weight:bold}nav button.pl{color:var(--landb)}nav .sep{width:1px;background:var(--line);margin:0 4px}
 main{max-width:1100px;margin:auto;padding:14px}
@@ -25,10 +25,10 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 6px;border-bottom:1p
 .warn{background:var(--warn);border-right:4px solid #d3a21b;padding:10px 14px;border-radius:6px;margin:10px 0}.note{color:var(--mut);font-size:13px}
 .rec svg{width:100%;max-width:640px;height:auto;display:block;margin:6px auto}
 .btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit;display:inline-block}
-.btn.sec{background:#fff;color:var(--acc);border:1px solid var(--acc)}.btn.sm{padding:2px 8px;font-size:13px}.btn.del{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+.btn.sec{background:var(--card);color:var(--acc);border:1px solid var(--acc)}.btn.sm{padding:2px 8px;font-size:13px}.btn.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 form.f{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end;margin-bottom:10px}
 label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
-input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);width:100%}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);width:100%}
 .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;background:var(--acc2);color:var(--acc)}
 .tag.w{background:#fbeedd;color:var(--wr)}.tag.b{background:#f6e1e1;color:var(--bad)}.tag.g{background:#eee;color:var(--mut)}
 .alert{padding:9px 12px;border-radius:8px;margin-bottom:6px;background:#fbeedd;border-right:4px solid var(--wr)}.alert.i{background:var(--acc2);border-color:var(--acc)}
@@ -36,12 +36,12 @@ input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);
 .imgs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.imgs figure{margin:0;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fafafa}
 .imgs img{width:100%;border-radius:6px;cursor:zoom-in}.imgs figcaption{font-size:13px;display:flex;justify-content:space-between;gap:6px;align-items:center}
 .plotcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-bottom:14px}
-.pc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;border-top:4px solid var(--landb)}.pc:hover{box-shadow:0 2px 10px #0001}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;border-top:4px solid var(--landb)}.pc:hover{box-shadow:0 2px 10px #0001}
 .pc h3{margin:0 0 4px;font-size:16px}
 details>summary{cursor:pointer;color:var(--acc);font-weight:600;margin:6px 0}
 #lb{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:50}#lb img{max-width:95%;max-height:95%}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.step{display:flex;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}.step .d{min-width:92px;color:var(--mut);font-size:13px}.step.past{opacity:.55}.step.now{background:#fff6e6;border-radius:6px}
+.step{display:flex;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}.step .d{min-width:92px;color:var(--mut);font-size:13px}.step.past{opacity:.55}.step.now{background:var(--card)6e6;border-radius:6px}
 .season{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;border-right:4px solid var(--acc)}.season.done{border-right-color:#bbb}
 .season h3{margin:0;font-size:16px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .hist{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.hist .ic{font-size:20px}.hist .d{font-size:12px;color:var(--mut)}
@@ -52,15 +52,29 @@ details>summary{cursor:pointer;color:var(--acc);font-weight:600;margin:6px 0}
  table{font-size:14px}th,td{padding:6px 4px}.rec th{width:90px}}
 .ai{background:#f4f1fb;border-right:4px solid #6b4fbb;border-radius:8px;padding:10px;margin:8px 0;white-space:normal}.ai h4{margin:6px 0 2px}.chat .u{background:var(--acc2);border-radius:8px;padding:8px;margin:6px 0}
 .btn.ai2{background:#6b4fbb}
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:6;flex-wrap:nowrap;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+.hb{background:#ffffff26;border:0;color:#fff;font-size:20px;width:40px;height:40px;border-radius:50%;cursor:pointer;flex:none}.ai3{background:#ffffff3d}
+.tabbar{position:fixed;bottom:0;left:0;right:0;top:auto;z-index:8;display:flex;flex-wrap:nowrap;justify-content:space-around;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);border-bottom:0;box-shadow:0 -2px 10px #0000000f}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11px;border-radius:10px;color:var(--mut);white-space:nowrap}
+.tabbar button i{font-style:normal;font-size:22px;line-height:1.1}.tabbar button.on{background:none;color:var(--acc)}.tabbar button.on i{transform:scale(1.12)}
+.sheet{position:fixed;inset:0;background:#0006;z-index:20;display:none;align-items:flex-end}.sheet.on{display:flex}
+.sheetin{background:var(--bg);width:100%;max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.mi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}.mi i{display:block;font-style:normal;font-size:26px}
+body.dark{--bg:#15181a;--card:#1f2427;--ink:#e6e4dd;--mut:#a3a69f;--acc:#5ea457;--acc2:#24362a;--line:#343b3f;--warn:#3a3220}
+body.dark .alert{background:#3a2c1d}body.dark .alert.i{background:var(--acc2)}body.dark .ai{background:#2a2540}body.dark .tag.g{background:#2c3236}body.dark .tag.w{background:#3a2c1d}body.dark .tag.b{background:#3d2222}
+body.dark .step.now{background:#3a2c1d}body.dark .rec svg,body.dark .imgs figure{background:#fff;border-radius:8px}body.dark .rec table th{background:#263027}body.dark header{background:#24402a}
 @media print{nav,header .row,.btn,form.f,details:not([open]){display:none!important}}
 </style>
 </head>
 <body>
 <header><h1>🌾 أراضينا</h1>
-<div class="row"><button class="btn sec" onclick="exportData()">⬇ نسخة احتياطية</button>
-<label class="btn sec" style="flex-direction:row">⬆ استرجاع<input type="file" accept=".json" hidden onchange="importData(this)"></label>
-<button class="btn sec" onclick="print()">🖨 طباعة</button></div></header>
-<nav id="nav"></nav>
+<button class="hb" onclick="toggleTheme()" title="وضع العرض" id="thb">🌙</button>
+<button class="hb ai3" onclick="go('ai')" title="المساعد الذكي">🤖</button></header>
+<nav id="nav" class="tabbar"></nav>
+<div id="sheet" class="sheet" onclick="if(event.target===this)this.classList.remove('on')"><div class="sheetin" id="sheetin"></div></div>
+<input type="file" id="impf" accept=".json" hidden onchange="importData(this)">
 <main id="app"></main>
 <div id="lb" onclick="this.style.display='none'"><img></div>
 <script>
@@ -156,16 +170,30 @@ function totals(y,pid){const f=x=>(!y||String(x.date).startsWith(y))&&(!pid||x.p
 // ================= التنقل =================
 let tab=decodeURIComponent(location.hash.slice(1))||"home";
 const TABS={home:"الرئيسية",ai:"🤖 المساعد",history:"السجل التاريخي",harvest:"الحصاد والقسمة",store:"المخزن (بيع/شراء)",money:"الحسابات",advice:"نصائح ومواعيد",settings:"الإعدادات"};
-function render(){
- document.getElementById("nav").innerHTML=`<button class="${tab==="home"?"on":""}" onclick="go('home')">الرئيسية</button><span class="sep"></span>`+
-  D.plots.map(p=>`<button class="pl ${tab==="plot:"+p.id?"on":""}" onclick="go('plot:${p.id}')">📍 ${esc(p.name)}</button>`).join("")+`<span class="sep"></span>`+
-  Object.entries(TABS).slice(1).map(([k,v])=>`<button class="${k===tab?"on":""}" onclick="go('${k}')">${v}</button>`).join("");
- const [t,id]=tab.split(":");
+const BAR=[["home","🏠","الرئيسية"],["plots","📍","القطع"],["harvest","🌾","الحصاد"],["store","📦","المخزن"],["more","☰","المزيد"]];
+const MORE=[["history","📜","السجل التاريخي"],["money","💰","الحسابات"],["advice","💡","نصائح ومواعيد"],["ai","🤖","المساعد"],["settings","⚙","الإعدادات"]];
+function render(){const [t,id]=tab.split(":");
+ const act=t==="plot"?"plots":BAR.some(b=>b[0]===t)?t:"more";
+ document.getElementById("nav").innerHTML=BAR.map(([k,i,n])=>`<button class="${k===act?"on":""}" onclick="${k==="more"?"openMore()":`go('${k}')`}"><i>${i}</i>${n}</button>`).join("");
  document.getElementById("app").innerHTML=(t==="plot"&&D.plots.some(p=>p.id===id))?plotPage(id):(P[t]||P.home)();
-}
+ document.getElementById("thb").textContent=document.body.classList.contains("dark")?"☀️":"🌙";}
+function openMore(){const it=(k,i,n,js)=>`<button class="mi" onclick="${js||`closeMore();go('${k}')`}"><i>${i}</i>${n}</button>`;
+ document.getElementById("sheetin").innerHTML=`<h3 style="margin:0 0 10px">المزيد</h3><div class="mgrid">${MORE.map(([k,i,n])=>it(k,i,n)).join("")}
+ ${D.plots.map(p=>it("plot:"+p.id,"📍",esc(p.name))).join("")}
+ ${it("","⬇","نسخة احتياطية","closeMore();exportData()")}${it("","⬆","استرجاع","closeMore();document.getElementById('impf').click()")}
+ ${it("","🌓","وضع العرض","toggleTheme()")}${it("","🖨","طباعة","closeMore();print()")}</div>`;
+ document.getElementById("sheet").classList.add("on")}
+const closeMore=()=>document.getElementById("sheet").classList.remove("on");
+function toggleTheme(){const d=document.body.classList.toggle("dark");localStorage.setItem("farmApp.theme",d?"dark":"light");render()}
+if((localStorage.getItem("farmApp.theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":""))==="dark")document.body.classList.add("dark");
+const plotsPage=()=>`<div class="plotcards">${D.plots.map(p=>{const s=D.seasons.find(s=>s.plotId===p.id&&s.status!=="انتهى");
+ return `<div class="pc" onclick="go('plot:${p.id}')"><h3>📍 ${esc(p.name)}</h3><div class="mut">${fmt(p.area)} ط (${fmt(p.area/24)} فدان)</div>
+ <div style="margin-top:6px">${s?`<span class="tag">${esc(s.crop)}</span> <span class="mut">حصاد ≈ ${expected(s)}</span>`:'<span class="tag g">لا زراعة قائمة</span>'}</div>
+ <div class="mut">${skOf(p.id)?"🗺 الكروكي مرفق":"🗺 بدون كروكي"} · ${D.images.filter(i=>i.plotId===p.id).length} صورة</div></div>`}).join("")}</div>
+ <button class="btn sec" onclick="go('settings')">+ إضافة قطعة</button>`;
 function go(t){tab=t;location.hash=t;render();scrollTo(0,0)}
 window.onhashchange=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&h!==tab){tab=h;render()}};
-const P={};
+const P={};P.plots=()=>plotsPage();
 
 // ================= الرئيسية =================
 function alertsFor(pid){const a=[];
