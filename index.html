@@ -111,7 +111,7 @@ body.dark .bub.me{background:#005c4b;color:#e9edef}body.dark .bub.bot{background
 <div id="lb" onclick="this.style.display='none'"><img></div>
 <script>
 // إظهار أي خطأ على الشاشة (للتشخيص على الموبايل)
-const APPV="v19";
+const APPV="v20";
 window.addEventListener("error",e=>showErr((e.message||"خطأ")+" @"+(e.lineno||"")));
 window.addEventListener("unhandledrejection",e=>showErr("Promise: "+(e.reason&&e.reason.message||e.reason)));
 function showErr(m){let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99;background:#b23b3b;color:#fff;padding:8px;font-size:13px;direction:ltr";b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent="⚠ "+APPV+" "+m+" (اضغط للإخفاء — ابعت صورة منها)"}
@@ -390,11 +390,28 @@ function yieldCheck(){const rows=D.seasons.map(s=>{const t=D.harvests.filter(h=>
 const AIKEY="farmApp.aikey";
 const aiKey=()=>localStorage.getItem(AIKEY)||"";
 function md(t){return esc(t).replace(/^### ?(.*)$/gm,"<h4>$1</h4>").replace(/^## ?(.*)$/gm,"<h4>$1</h4>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^\s*[-*] (.*)$/gm,"• $1").replace(/\n/g,"<br>")}
+// كل بيانات البرنامج (ماعدا الكروكي والصور) علشان المساعد يقدر يجاوب منها
+function appData(){const pn=id=>plotName(id);
+ const plots=D.plots.map(p=>{const cur=D.seasons.find(s=>s.plotId===p.id&&s.status!=="انتهى");
+  return {الاسم:p.name,المساحة_قيراط:+p.area,بالفدان:+(p.area/24).toFixed(2),ملاحظات:p.note||"",المزارع:(cur&&cur.farmer)||p.farmer||lastFarmer(p.id)||D.settings.farmer||"غير مسجل",الزراعة_الحالية:cur?cur.crop:"لا يوجد"}});
+ const seasons=D.seasons.map(s=>{const S=seasonSummary(s);return {القطعة:pn(s.plotId),المحصول:s.crop,الصنف:s.variety||"",المساحة_قيراط:s.area,المزارع:s.farmer||"",نصيبنا_نسبة:s.share||D.settings.split,تاريخ_الزراعة:s.sowDate,الحصاد_المتوقع:expected(s),الحالة:s.status,ملاحظات:s.note||"",الإنتاج:S.tot?S.tot+" "+S.u:"",نصيبنا:S.ours||"",المبيع_جنيه:S.sv||""}});
+ const harvests=D.harvests.map(h=>{const s=D.seasons.find(x=>x.id===h.seasonId)||{};return {التاريخ:h.date,القطعة:pn(s.plotId),المحصول:s.crop,الناتج:h.product||"",الإجمالي:h.qty,الوحدة:h.unit,نصيبنا_نسبة:h.share,نصيبنا:+(h.qty*h.share/100).toFixed(2),ملاحظات:h.note||""}});
+ const moves=D.moves.map(m=>({التاريخ:m.date,الاتجاه:m.dir==="in"?"داخل للمخزن":"خارج من المخزن",النوع:m.type,الصنف:m.crop,الكمية:m.qty,الوحدة:m.unit,سعر_الوحدة:m.price||0,الإجمالي_جنيه:(m.qty*(m.price||0))||0,الطرف:m.who||"",القطعة:m.plotId?pn(m.plotId):"",ملاحظات:m.note||""}));
+ const money=D.money.map(e=>({التاريخ:e.date,النوع:e.dir||"مصروف",البند:e.kind,المبلغ_جنيه:+e.amount,القطعة:e.plotId?pn(e.plotId):"الكل",بيان:e.note||""}));
+ const notes=D.notes.map(n=>({التاريخ:n.date,القطعة:pn(n.plotId),الملاحظة:n.text,تذكير:n.remind||""}));
+ const stk=stock().map(r=>({الصنف:r.crop,الوحدة:r.unit,من_الحصاد:+r.in.toFixed(2),شراء:r.bought,خرج:r.out,المتبقي:+(r.in+r.bought-r.out).toFixed(2)}));
+ const split=SP&&SP.people?{العنوان:SP.title,الأشخاص:SP.people.map(p=>({الاسم:p.name,النسبة:num(p.pct),الشكاير:p.w.filter(x=>num(x)).map(num)}))}:null;
+ let out=JSON.stringify({الإعدادات:{المزارع_الافتراضي:D.settings.farmer||"",نصيبنا_الافتراضي:D.settings.split},القطع:plots,المواسم:seasons,الحصاد:harvests,المخزن_الحالي:stk,حركة_المخزن_والبيع_والشراء:moves,الدخل_والمصروفات:money,اليوميات:notes,حاسبة_القسمة_الحالية:split});
+ return out.length>60000?out.slice(0,60000)+"…(مقطوع)":out}
+
 function farmContext(){const m=MONTHS[new Date().getMonth()];
- return `السياق: أنت مهندس زراعي خبير في محافظة البحيرة بمصر، تنصح مالك أرض يؤجرها بنظام المزارعة (المزارع يتحمل مصاريف الزراعة والناتج مناصفة غالبًا). اكتب بالعامية المصرية البسيطة، منظم بعناوين ونقاط، عملي ومحدد بتواريخ وكميات تقريبية، وقل عندما تكون المعلومة تقريبية أو تحتاج تأكيد من الإرشاد الزراعي. تاريخ اليوم ${today()} (شهر ${m}).
-القطع: ${D.plots.map(p=>`${p.name} (${p.area} قيراط)`).join("، ")}.
-الزراعات القائمة: ${D.seasons.filter(s=>s.status!=="انتهى").map(s=>`${s.crop}${s.variety?" صنف "+s.variety:""} في ${plotName(s.plotId)} على ${s.area} قيراط، زُرع ${s.sowDate}، الحصاد المتوقع ${expected(s)}`).join("؛ ")||"لا يوجد"}.
-آخر المواسم: ${D.seasons.filter(s=>s.status==="انتهى").slice(-6).map(s=>{const S=seasonSummary(s);return `${s.crop} في ${plotName(s.plotId)} ${s.sowDate.slice(0,7)}${S.per?" إنتاج "+fmt(S.per)+" "+S.u+"/فدان":""}`}).join("؛ ")||"لا يوجد"}.`}
+ return `أنت المساعد الذكي لتطبيق «أرض صلاح هيكل» لإدارة أراضي زراعية في محافظة البحيرة بمصر تُزرع بنظام المزارعة. عندك دوران:
+١) تجاوب عن بيانات البرنامج (القطع، المساحات، المزارعين، المواسم، الحصاد، البيع، المصروفات، المخزن، اليوميات، القسمة) من البيانات المرفقة تحت بالظبط. احسب الإجماليات بنفسك لو اتسألت (مثلًا مصروفات شهر معين = اجمع المبالغ اللي تاريخها في الشهر ده). لو المعلومة مش موجودة في البيانات قول إنها مش متسجلة في البرنامج، وما تألفش أرقام.
+٢) تنصح كمهندس زراعي خبير في البحيرة.
+اكتب بالعامية المصرية البسيطة، مختصر ومنظم. تاريخ النهارده ${today()} (شهر ${m}). العملة جنيه مصري، والقيراط = ١٧٥ م² تقريبًا، والفدان = ٢٤ قيراط.
+بيانات البرنامج (JSON):
+${appData()}`}
+
 // اختيار موديل Gemini متاح تلقائيًا (لأن جوجل بتوقف موديلات قديمة)
 function saveKey(v){v=String(v||"").trim().replace(/\s+/g,"");if(!v)return alert("الخانة فاضية — الصق المفتاح الأول");if(!/^AIza/.test(v)&&!confirm("المفتاح عادة بيبدأ بـ AIza. تحفظه برضه؟"))return;
  localStorage.setItem(AIKEY,v);localStorage.removeItem(AIKEY+".model");alert("تم حفظ المفتاح ✓");render()}
@@ -492,7 +509,7 @@ P.ai=()=>{const k=aiKey()/*nq*/,_Q=["إيه أنسب محصول أزرعه في 
  <button class="btn sm sec" onclick="changeKey()">✎ تغيير المفتاح</button><button class="btn sm del" onclick="if(confirm('حذف المفتاح من الجهاز ده؟')){localStorage.removeItem(AIKEY);localStorage.removeItem(AIKEY+'.model');render()}">حذف المفتاح</button></div>`:
  `<div id="keybox"><label>الصق مفتاح Gemini هنا<input id="kin" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="AIza..." dir="ltr"></label>
  <div class="row" style="margin-top:8px"><button class="btn sec" onclick="pasteKey()">📋 لصق</button><button class="btn" onclick="saveKey(document.getElementById('kin').value)">💾 حفظ المفتاح</button></div></div>`}
- <p class="mut">🔒 اللي بيتبعت لجوجل: أسماء القطع ومساحاتها والمحاصيل والتواريخ وسؤالك بس. الكروكي والحدود والفلوس والصور مش بتتبعت.</p></div>
+ <p class="mut">🔒 علشان المساعد يقدر يجاوب من بياناتك، بيتبعت لجوجل مع كل سؤال: القطع والمواسم والحصاد والبيع والمصروفات والمخزن واليوميات. <b>الكروكي والحدود والصور مش بتتبعت.</b></p></div>
  <div class="card chat"><div class="wa">${CHAT.map((c,i)=>{const tm=c.t?`<span class="tm">${c.t}</span>`:"";return c.role==="user"?`<div class="bub me">${esc(c.text)}${tm}</div>`:`<div class="bub bot">${md(c.text)}<div class="bf">${"speechSynthesis" in window?`<button class="lk" onclick="say(CHAT[${i}].text,this)">🔊 اسمع</button>`:""}${tm}</div></div>`}).join("")||'<p class="mut" style="text-align:center">ابدأ المحادثة… اكتب سؤالك أو دوس 🎤 واتكلم</p>'}
  ${CHAT_WAIT?`<div class="bub bot typing" id="aistat">${esc(AISTAT||"⏳ بيكتب…")}</div>`:""}<div class="bub me live" id="livebub" style="display:none"></div><span id="chatEnd"></span></div>
  <form id="cf" class="composer" onsubmit="event.preventDefault();sendChat(this)">
