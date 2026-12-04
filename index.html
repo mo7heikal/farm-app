@@ -111,7 +111,7 @@ body.dark .bub.me{background:#005c4b;color:#e9edef}body.dark .bub.bot{background
 <div id="lb" onclick="this.style.display='none'"><img></div>
 <script>
 // إظهار أي خطأ على الشاشة (للتشخيص على الموبايل)
-const APPV="v18";
+const APPV="v19";
 window.addEventListener("error",e=>showErr((e.message||"خطأ")+" @"+(e.lineno||"")));
 window.addEventListener("unhandledrejection",e=>showErr("Promise: "+(e.reason&&e.reason.message||e.reason)));
 function showErr(m){let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99;background:#b23b3b;color:#fff;padding:8px;font-size:13px;direction:ltr";b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent="⚠ "+APPV+" "+m+" (اضغط للإخفاء — ابعت صورة منها)"}
@@ -213,7 +213,7 @@ function render(){const [t,id]=tab.split(":");
  const act=t==="plot"?"plots":BAR.some(b=>b[0]===t)?t:"more";
  document.getElementById("nav").innerHTML=BAR.map(([k,i,n])=>`<button class="${k===act?"on":""}" onclick="${k==="more"?"openMore()":`go('${k}')`}"><i>${i}</i>${n}</button>`).join("");
  document.getElementById("app").innerHTML=(t==="plot"&&D.plots.some(p=>p.id===id))?plotPage(id):(P[t]||P.home)();
- if(t==="split")spUpdate();
+ if(t==="split"){spUpdate();spSuggest()}
  document.getElementById("thb").textContent=document.body.classList.contains("dark")?"☀️":"🌙";}
 function openMore(){const it=(k,i,n,js)=>`<button class="mi" onclick="${js||`closeMore();go('${k}')`}"><i>${i}</i>${n}</button>`;
  document.getElementById("sheetin").innerHTML=`<h3 style="margin:0 0 10px">المزيد <span class="mut">(إصدار ${APPV})</span></h3><div class="mgrid">${MORE.map(([k,i,n])=>it(k,i,n)).join("")}
@@ -521,7 +521,7 @@ function spUpdate(){const c=spCalc();
    else if(behind>0.05){f.textContent="زيادة "+fmt(behind)+" كجم";f.className="spdue over"}
    else{f.textContent=c.G?"✓ متساويين":"—";f.className="spdue ok"}}});
  const g=document.getElementById("spG");if(g)g.innerHTML=`الموزون لحد دلوقتي: <b>${fmt(c.G)} كجم</b>${c.final-c.G>0.05?` · لما الكل ياخد حقه الإجمالي هيبقى <b>${fmt(c.final)} كجم</b>`:""} · ${fmt(SP.people.reduce((a,p)=>a+p.w.filter(x=>num(x)).length,0))} شوال`+(Math.abs(c.P-100)>0.01?` <span class="tag b">مجموع النسب ${fmt(c.P)}% مش ١٠٠%</span>`:"");}
-function spInput(i,j,el){SP.people[i].w[j]=el.value;spSave();
+function spInput(i,j,el){SP.people[i].w[j]=el.value;spSave();clearTimeout(spInput.t);spInput.t=setTimeout(spSuggest,400);
  // لو كتبت في آخر سطر، يضيف سطر فاضي جديد
  if(j===SP.people[i].w.length-1&&el.value!==""){SP.people[i].w.push("");const box=document.getElementById("spw"+i);box.insertAdjacentHTML("beforeend",spRow(i,j+1,""))}
  spUpdate()}
@@ -531,14 +531,37 @@ P.split=()=>{SP.people.forEach(p=>{if(!p.w.length||p.w[p.w.length-1]!=="")p.w.pu
  <div class="row"><button class="btn sm sec" onclick="spEqual()">نسب متساوية</button><button class="btn sm sec" onclick="spShare()">📤 مشاركة</button><button class="btn sm del" onclick="if(confirm('تبدأ قسمة جديدة؟ الأوزان الحالية هتتمسح')){SP.people.forEach(p=>p.w=[]);SP.title='';spSave();render()}">قسمة جديدة</button></div></div>
  <input style="margin-top:8px" placeholder="اسم القسمة (اختياري) — مثلًا: قمح ليبيار ٢٠٢٧" value="${esc(SP.title)}" oninput="SP.title=this.value;spSave()">
  <p class="mut">اكتب نسبة كل واحد فوق، وكل ما توزن شوال اكتب وزنه في عمود اللي أخده. السطر الجديد بيظهر لوحده.</p>
- <div id="spG" class="spg"></div></div>
+ <div id="spG" class="spg"></div><div id="spS"></div></div>
  <div class="spcols">${SP.people.map((p,i)=>`<div class="spc">
   <div class="sph"><input class="spn" value="${esc(p.name)}" oninput="SP.people[${i}].name=this.value;spSave()" placeholder="الاسم">
-  <div class="row" style="gap:4px;flex-wrap:nowrap"><input class="spp" inputmode="decimal" value="${esc(p.pct)}" oninput="SP.people[${i}].pct=this.value;spSave();spUpdate()"><b>%</b>
+  <div class="row" style="gap:4px;flex-wrap:nowrap"><input class="spp" inputmode="decimal" value="${esc(p.pct)}" oninput="SP.people[${i}].pct=this.value;spSave();spUpdate();spSuggest()"><b>%</b>
   ${SP.people.length>1?`<button class="lk" style="color:var(--bad)" onclick="if(confirm('حذف ${esc(p.name)}؟')){SP.people.splice(${i},1);spSave();render()}">✕</button>`:""}</div></div>
   <div id="spw${i}">${p.w.map((v,j)=>spRow(i,j,v)).join("")}</div>
   <div class="spf"><div id="spt${i}" class="spt"></div><div id="spd${i}" class="spdue"></div></div></div>`).join("")}
   <button class="spadd" onclick="SP.people.push({name:'',pct:0,w:[]});spSave();render()">＋<br>إضافة شخص</button></div>`};
+// اقتراح نقل شكاير موجودة علشان القسمة تتظبط على الوزن الحالي
+function spMoves(){const c=spCalc();if(!c.G||!c.P)return {moves:[],before:0,after:0};
+ const fair=SP.people.map(p=>c.G*num(p.pct)/c.P);const tot=[...c.tot];
+ const sacks=SP.people.map((p,i)=>p.w.map((w,j)=>({i,j,w:num(w)})).filter(x=>x.w>0));const err=()=>tot.reduce((a,t,i)=>a+Math.abs(t-fair[i]),0);
+ const before=err(),moves=[];
+ for(let step=0;step<15;step++){let best=null,cur=err();
+  sacks.forEach(list=>list.forEach(sk=>SP.people.forEach((_,to)=>{if(to===sk.i)return;
+   tot[sk.i]-=sk.w;tot[to]+=sk.w;const e=err();tot[sk.i]+=sk.w;tot[to]-=sk.w;
+   if(e<cur-0.01&&(!best||e<best.e))best={sk,to,e}})));
+  if(!best)break;const {sk,to}=best;tot[sk.i]-=sk.w;tot[to]+=sk.w;
+  sacks[sk.i]=sacks[sk.i].filter(x=>x!==sk);const moved={i:to,j:-1,w:sk.w};sacks[to].push(moved);moves.push({from:sk.i,j:sk.j,to,w:sk.w})}
+ return {moves,before,after:err(),fair}}
+function spSuggest(){const el=document.getElementById("spS");if(!el)return;const m=spMoves();const c=spCalc();
+ if(!c.G){el.innerHTML="";return}
+ const fairTxt=SP.people.map((p,i)=>`${esc(p.name||"؟")}: ${fmt(m.fair?m.fair[i]:0)}`).join(" · ");
+ if(m.before<0.05){el.innerHTML=`<div class="alert i">✓ القسمة مظبوطة على الوزن الحالي (${fairTxt})</div>`;return}
+ el.innerHTML=`<div class="alert i"><b>💡 اقتراح علشان القسمة تتظبط من غير وزن جديد</b><br><span class="mut">الحق على الموزون (${fmt(c.G)} كجم): ${fairTxt}</span>
+ ${m.moves.length?`<ol style="margin:6px 0">${m.moves.map(x=>`<li>انقل شوال <b>${fmt(x.w)} كجم</b>${x.j>=0?` (رقم ${fmt(x.j+1)})`:""} من <b>${esc(SP.people[x.from].name)}</b> إلى <b>${esc(SP.people[x.to].name)}</b></li>`).join("")}</ol>
+ <div>${m.after<0.05?"وبكده القسمة تبقى مظبوطة تمامًا ✓":"بعدها يفضل فرق بسيط "+fmt(m.after/2)+" كجم — ممكن يتعوض في الشوال الجاي"}</div>
+ <button class="btn sm" style="margin-top:6px" onclick="spApply()">نفّذ النقل</button>`:`<div>مفيش شوال لو اتنقل هيقرّب القسمة. كمّل الوزن للي «باقي له».</div>`}</div>`}
+function spApply(){const m=spMoves();if(!confirm("تنقل الشكاير دي في الحاسبة؟"))return;
+ m.moves.forEach(x=>{const p=SP.people[x.from];let k=x.j>=0?x.j:p.w.findIndex(w=>num(w)===x.w);
+  if(k<0||num(p.w[k])!==x.w)k=p.w.findIndex(w=>num(w)===x.w);if(k<0)return;p.w.splice(k,1);const q=SP.people[x.to].w;q.splice(q.length&&q[q.length-1]===""?q.length-1:q.length,0,String(x.w))});spSave();render()}
 function spEqual(){const n=SP.people.length,v=Math.round(10000/n)/100;SP.people.forEach(p=>p.pct=v);spSave();render()}
 function spShare(){const c=spCalc();const t=(SP.title?SP.title+"\n":"")+"القسمة — الإجمالي "+fmt(c.G)+" كجم\n"+SP.people.map((p,i)=>{const d=c.due[i]-c.tot[i];return `${p.name} (${fmt(num(p.pct))}%): أخد ${fmt(c.tot[i])} كجم في ${p.w.filter(x=>num(x)).length} شوال — حقه ${fmt(c.due[i])}${d>0.05?" — باقي له "+fmt(d):(()=>{const b=c.due.reduce((a,x,j)=>a+(j!==i?Math.max(0,x-c.tot[j]):0),0);return b>0.05?" — زيادة "+fmt(b):" ✓"})()}`}).join("\n");
  if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert("اتنسخ ✓ — الصقه في واتساب"));else alert(t)}
