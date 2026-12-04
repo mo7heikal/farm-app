@@ -418,9 +418,7 @@ function arVoice(){const v=speechSynthesis.getVoices();return v.find(x=>/ar[-_]E
 function plain(t){return String(t).replace(/[#*_`>|]/g,"").replace(/\n{2,}/g,"\n").slice(0,3500)}
 function say(t){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();
  // تقسيم النص لجمل علشان الآيفون مايقطعش الكلام الطويل
- (plain(t).match(/[^.!؟?
-]+[.!؟?
-]*/g)||[]).filter(x=>x.trim()).forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang="ar-EG";const v=arVoice();if(v)u.voice=v;u.rate=1;speechSynthesis.speak(u)})}
+ (plain(t).match(/[^.!؟?\n]+[.!؟?\n]*/g)||[]).filter(x=>x.trim()).forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang="ar-EG";const v=arVoice();if(v)u.voice=v;u.rate=1;speechSynthesis.speak(u)})}
 function unlockTTS(){if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}
 let REC=null;
 function listen(){const b=document.getElementById("micb");if(REC){REC.stop();return}
