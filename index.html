@@ -358,6 +358,10 @@ function farmContext(){const m=MONTHS[new Date().getMonth()];
 الزراعات القائمة: ${D.seasons.filter(s=>s.status!=="انتهى").map(s=>`${s.crop}${s.variety?" صنف "+s.variety:""} في ${plotName(s.plotId)} على ${s.area} قيراط، زُرع ${s.sowDate}، الحصاد المتوقع ${expected(s)}`).join("؛ ")||"لا يوجد"}.
 آخر المواسم: ${D.seasons.filter(s=>s.status==="انتهى").slice(-6).map(s=>{const S=seasonSummary(s);return `${s.crop} في ${plotName(s.plotId)} ${s.sowDate.slice(0,7)}${S.per?" إنتاج "+fmt(S.per)+" "+S.u+"/فدان":""}`}).join("؛ ")||"لا يوجد"}.`}
 // اختيار موديل Gemini متاح تلقائيًا (لأن جوجل بتوقف موديلات قديمة)
+function saveKey(v){v=String(v||"").trim().replace(/\s+/g,"");if(!v)return alert("الخانة فاضية — الصق المفتاح الأول");if(!/^AIza/.test(v)&&!confirm("المفتاح عادة بيبدأ بـ AIza. تحفظه برضه؟"))return;
+ localStorage.setItem(AIKEY,v);localStorage.removeItem(AIKEY+".model");alert("تم حفظ المفتاح ✓");render()}
+function changeKey(){localStorage.removeItem(AIKEY);render();setTimeout(()=>document.getElementById("kin")?.focus(),50)}
+async function pasteKey(){try{const t=await navigator.clipboard.readText();document.getElementById("kin").value=t.trim()}catch(e){alert("المتصفح ما سمحش باللصق التلقائي — دوس مطوّل في الخانة واختار «لصق»")}}
 async function pickModel(k){const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":k}});const j=await r.json();
  const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/",""));
  const pick=ok.find(n=>n==="gemini-flash-latest")||ok.filter(n=>/^gemini-[\d.]+-flash$/.test(n)).sort().pop()||ok.find(n=>/flash/.test(n)&&!/image|tts|live|lite/.test(n))||ok[0];
@@ -366,7 +370,7 @@ async function askAI(prompt,history,retry){const k=aiKey();if(!k){go("ai");throw
  const contents=[...(history||[]).map(h=>({role:h.role==="user"?"user":"model",parts:[{text:h.text}]})),{role:"user",parts:[{text:prompt}]}];
  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+(localStorage.getItem(AIKEY+".model")||"gemini-flash-latest")+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},
   body:JSON.stringify({systemInstruction:{parts:[{text:farmContext()}]},contents})});
- const j=await r.json();if(!r.ok){if(!retry&&(r.status===404||/model|no longer|not found|not supported/i.test(j.error?.message||""))){await pickModel(k);return askAI(prompt,history,1)}throw new Error(j.error?.message||("خطأ "+r.status))}
+ const j=await r.json();if(!r.ok){if(!retry&&(r.status===404||/model|no longer|not found|not supported/i.test(j.error?.message||""))){await pickModel(k);return askAI(prompt,history,1)}if(r.status===400||r.status===403||/API key/i.test(j.error?.message||""))throw new Error("المفتاح مش شغال (ممكن يكون اتحذف أو غلط). افتح 🤖 المساعد ودوس «تغيير المفتاح» وحط مفتاح جديد.");throw new Error(j.error?.message||("خطأ "+r.status))}
  return j.candidates?.[0]?.content?.parts?.map(p=>p.text).join("")||"(مافيش رد)";}
 async function seasonAI(id,btn){const s=D.seasons.find(x=>x.id===id);btn.disabled=true;btn.textContent="⏳ بيفكر…";
  try{s.ai=await askAI(`عايز برنامج ونصايح تفصيلية لموسم ${s.crop}${s.variety?" صنف "+s.variety:""} في ${plotName(s.plotId)} على ${s.area} قيراط، تاريخ الزراعة ${s.sowDate}${s.note?"، ملاحظات: "+s.note:""}. قسّم الرد:
@@ -382,7 +386,10 @@ async function sendChat(f){const q=f.q.value.trim();if(!q)return;f.q.value="";CH
 P.ai=()=>{const k=aiKey(),QUICK=["إيه أنسب محصول أزرعه في كل قطعة الموسم الجاي؟","اكتبلي اتفاق مزارعة بسيط بيني وبين المزارع","إزاي أعرف إن المزارع بيدّيني نصيبي صح في القسمة؟","أخزن القمح ولا أبيعه وقت الحصاد؟","إيه الأوراق اللي لازم أحتفظ بيها لكل أرض؟"];
  return `<div class="card"><h2>🤖 المساعد الزراعي</h2>
  ${k?"":`<div class="alert i"><b>تفعيل مجاني (مرة واحدة، ٢ دقيقة):</b><br>١. افتح <b>aistudio.google.com/apikey</b> وادخل بحساب جوجل.<br>٢. اضغط <b>Create API key</b> وانسخ المفتاح.<br>٣. الصقه هنا واضغط حفظ.<br><span class="mut">المفتاح بيتحفظ على الجهاز ده بس. الخطة المجانية كفاية جدًا للاستخدام ده.</span></div>`}
- <form class="f" onsubmit="event.preventDefault();localStorage.setItem(AIKEY,this.k.value.trim());render()"><label>مفتاح Gemini<input name="k" type="password" value="${esc(k)}" placeholder="AIza..."></label><button class="btn ${k?"sec":""}">${k?"تحديث المفتاح":"حفظ"}</button></form>
+ ${k?`<div class="row"><span class="tag">🔑 المفتاح محفوظ: ${esc(k.slice(0,6))}…${esc(k.slice(-4))}</span>
+ <button class="btn sm sec" onclick="changeKey()">✎ تغيير المفتاح</button><button class="btn sm del" onclick="if(confirm('حذف المفتاح من الجهاز ده؟')){localStorage.removeItem(AIKEY);localStorage.removeItem(AIKEY+'.model');render()}">حذف المفتاح</button></div>`:
+ `<div id="keybox"><label>الصق مفتاح Gemini هنا<input id="kin" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="AIza..." dir="ltr"></label>
+ <div class="row" style="margin-top:8px"><button class="btn sec" onclick="pasteKey()">📋 لصق</button><button class="btn" onclick="saveKey(document.getElementById('kin').value)">💾 حفظ المفتاح</button></div></div>`}
  <p class="mut">🔒 اللي بيتبعت لجوجل: أسماء القطع ومساحاتها والمحاصيل والتواريخ وسؤالك بس. الكروكي والحدود والفلوس والصور مش بتتبعت.</p></div>
  <div class="card chat">${CHAT.map(c=>c.role==="user"?`<div class="u">🧑 ${esc(c.text)}</div>`:`<div class="ai">${md(c.text)}</div>`).join("")||'<p class="mut">اسأل أي سؤال عن الزراعة أو الأرض أو المزارعة.</p>'}<span id="chatEnd"></span>
  <div class="chips">${QUICK.map(q=>`<button class="btn sm sec" onclick="const f=document.getElementById('cf');f.q.value=this.textContent;sendChat(f)">${q}</button>`).join("")}</div>
