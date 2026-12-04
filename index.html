@@ -111,7 +111,7 @@ body.dark .bub.me{background:#005c4b;color:#e9edef}body.dark .bub.bot{background
 <div id="lb" onclick="this.style.display='none'"><img></div>
 <script>
 // إظهار أي خطأ على الشاشة (للتشخيص على الموبايل)
-const APPV="v17";
+const APPV="v18";
 window.addEventListener("error",e=>showErr((e.message||"خطأ")+" @"+(e.lineno||"")));
 window.addEventListener("unhandledrejection",e=>showErr("Promise: "+(e.reason&&e.reason.message||e.reason)));
 function showErr(m){let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99;background:#b23b3b;color:#fff;padding:8px;font-size:13px;direction:ltr";b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent="⚠ "+APPV+" "+m+" (اضغط للإخفاء — ابعت صورة منها)"}
@@ -515,7 +515,11 @@ function spCalc(){const tot=SP.people.map(p=>p.w.reduce((a,x)=>a+num(x),0)),G=to
 function spUpdate(){const c=spCalc();
  SP.people.forEach((p,i)=>{const d=c.due[i]-c.tot[i],e=document.getElementById("spt"+i),f=document.getElementById("spd"+i);
   if(e)e.textContent=fmt(c.tot[i])+" كجم ("+fmt(p.w.filter(x=>num(x)).length)+" شوال)";
-  if(f){f.textContent=Math.abs(d)<0.05?"✓ واخد حقه بالظبط":d>0?"باقي له "+fmt(d)+" كجم":"زيادة "+fmt(-d)+" كجم";f.className="spdue "+(Math.abs(d)<0.05?"ok":d>0?"need":"over")}});
+  // اللي في المقدمة: زيادته = مجموع اللي ناقص الباقيين
+  const behind=c.due.reduce((a,x,j)=>a+(j!==i?Math.max(0,x-c.tot[j]):0),0);
+  if(f){if(d>0.05){f.textContent="باقي له "+fmt(d)+" كجم";f.className="spdue need"}
+   else if(behind>0.05){f.textContent="زيادة "+fmt(behind)+" كجم";f.className="spdue over"}
+   else{f.textContent=c.G?"✓ متساويين":"—";f.className="spdue ok"}}});
  const g=document.getElementById("spG");if(g)g.innerHTML=`الموزون لحد دلوقتي: <b>${fmt(c.G)} كجم</b>${c.final-c.G>0.05?` · لما الكل ياخد حقه الإجمالي هيبقى <b>${fmt(c.final)} كجم</b>`:""} · ${fmt(SP.people.reduce((a,p)=>a+p.w.filter(x=>num(x)).length,0))} شوال`+(Math.abs(c.P-100)>0.01?` <span class="tag b">مجموع النسب ${fmt(c.P)}% مش ١٠٠%</span>`:"");}
 function spInput(i,j,el){SP.people[i].w[j]=el.value;spSave();
  // لو كتبت في آخر سطر، يضيف سطر فاضي جديد
@@ -536,7 +540,7 @@ P.split=()=>{SP.people.forEach(p=>{if(!p.w.length||p.w[p.w.length-1]!=="")p.w.pu
   <div class="spf"><div id="spt${i}" class="spt"></div><div id="spd${i}" class="spdue"></div></div></div>`).join("")}
   <button class="spadd" onclick="SP.people.push({name:'',pct:0,w:[]});spSave();render()">＋<br>إضافة شخص</button></div>`};
 function spEqual(){const n=SP.people.length,v=Math.round(10000/n)/100;SP.people.forEach(p=>p.pct=v);spSave();render()}
-function spShare(){const c=spCalc();const t=(SP.title?SP.title+"\n":"")+"القسمة — الإجمالي "+fmt(c.G)+" كجم\n"+SP.people.map((p,i)=>{const d=c.due[i]-c.tot[i];return `${p.name} (${fmt(num(p.pct))}%): أخد ${fmt(c.tot[i])} كجم في ${p.w.filter(x=>num(x)).length} شوال — حقه ${fmt(c.due[i])}${Math.abs(d)<0.05?" ✓":d>0?" — باقي له "+fmt(d):" — زيادة "+fmt(-d)}`}).join("\n");
+function spShare(){const c=spCalc();const t=(SP.title?SP.title+"\n":"")+"القسمة — الإجمالي "+fmt(c.G)+" كجم\n"+SP.people.map((p,i)=>{const d=c.due[i]-c.tot[i];return `${p.name} (${fmt(num(p.pct))}%): أخد ${fmt(c.tot[i])} كجم في ${p.w.filter(x=>num(x)).length} شوال — حقه ${fmt(c.due[i])}${d>0.05?" — باقي له "+fmt(d):(()=>{const b=c.due.reduce((a,x,j)=>a+(j!==i?Math.max(0,x-c.tot[j]):0),0);return b>0.05?" — زيادة "+fmt(b):" ✓"})()}`}).join("\n");
  if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert("اتنسخ ✓ — الصقه في واتساب"));else alert(t)}
 function historyItems(){const it=[];
  D.seasons.forEach(s=>it.push({date:s.sowDate,plot:s.plotId,k:"زراعة",ic:"🌱",t:`زراعة ${s.crop}${s.variety?" ("+s.variety+")":""} — ${fmt(s.area)} ط${s.farmer?" — المزارع: "+s.farmer:""}`}));
