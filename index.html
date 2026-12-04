@@ -82,7 +82,7 @@ header,body.dark header{background:#1e3822}header h1{display:flex;align-items:ce
 <div id="lb" onclick="this.style.display='none'"><img></div>
 <script>
 // إظهار أي خطأ على الشاشة (للتشخيص على الموبايل)
-const APPV="v9";
+const APPV="v10";
 window.addEventListener("error",e=>showErr((e.message||"خطأ")+" @"+(e.lineno||"")));
 window.addEventListener("unhandledrejection",e=>showErr("Promise: "+(e.reason&&e.reason.message||e.reason)));
 function showErr(m){let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99;background:#b23b3b;color:#fff;padding:8px;font-size:13px;direction:ltr";b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent="⚠ "+APPV+" "+m+" (اضغط للإخفاء — ابعت صورة منها)"}
@@ -385,6 +385,7 @@ async function listModels(k){const r=await fetch("https://generativelanguage.goo
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // يجرب الموديل المحفوظ، ولو مشغول يستنى ويعيد، وبعدين يجرب موديلات تانية متاحة
 async function askAI(prompt,history){const k=aiKey();if(!k){go("ai");throw new Error("حط مفتاح Gemini الأول من صفحة المساعد")}
+ if(VOICE)prompt+=" (الرد هيتقري بالصوت: خليه مختصر وواضح، من غير جداول أو رموز.)";
  const contents=[...(history||[]).map(h=>({role:h.role==="user"?"user":"model",parts:[{text:h.text}]})),{role:"user",parts:[{text:prompt}]}];
  const base={systemInstruction:{parts:[{text:farmContext()}]},contents};const fast=JSON.stringify({...base,generationConfig:{thinkingConfig:{thinkingBudget:0}}}),plain=JSON.stringify(base);const t0=Date.now();
  const first=localStorage.getItem(AIKEY+".model")||"gemini-flash-latest";let queue=[first],listed=false,last="";
@@ -410,8 +411,26 @@ async function seasonAI(id,btn){const s=D.seasons.find(x=>x.id===id);btn.disable
 ٥) يتزرع إيه بعده ومواعيده.`);s.aiDate=today();save()}catch(e){alert(e.message);btn.disabled=false;btn.textContent="🤖 نصائح الذكاء الصناعي"}}
 let CHAT=JSON.parse(localStorage.getItem("farmApp.chat")||"[]");
 let CHAT_WAIT=false;
-async function sendChat(f){if(CHAT_WAIT)return;const q=f.q.value.trim();if(!q)return;f.q.value="";CHAT.push({role:"user",text:q});CHAT_WAIT=true;render();document.getElementById("chatEnd")?.scrollIntoView();
- try{const a=await askAI(q,CHAT.slice(-11,-1));CHAT.push({role:"model",text:a})}catch(e){CHAT.push({role:"model",text:"⚠ "+e.message})}
+// ===== الصوت: كلام → نص (ميكروفون) ونص → كلام (رد صوتي) — مجاني من المتصفح =====
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let VOICE=localStorage.getItem("farmApp.voice")==="1";
+function arVoice(){const v=speechSynthesis.getVoices();return v.find(x=>/ar[-_]EG/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))}
+function plain(t){return String(t).replace(/[#*_`>|]/g,"").replace(/\n{2,}/g,"\n").slice(0,3500)}
+function say(t){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();
+ // تقسيم النص لجمل علشان الآيفون مايقطعش الكلام الطويل
+ plain(t).split(/(?<=[.!؟?\n])/).filter(x=>x.trim()).forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang="ar-EG";const v=arVoice();if(v)u.voice=v;u.rate=1;speechSynthesis.speak(u)})}
+function unlockTTS(){if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}
+let REC=null;
+function listen(){const b=document.getElementById("micb");if(REC){REC.stop();return}
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+ REC=new SR();REC.lang="ar-EG";REC.interimResults=true;REC.continuous=false;const inp=document.querySelector("#cf input");
+ REC.onresult=e=>{inp.value=[...e.results].map(r=>r[0].transcript).join(" ");if(e.results[e.results.length-1].isFinal){REC.stop()}};
+ REC.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")alert("اسمح للموقع باستخدام الميكروفون من إعدادات Safari، أو استخدم مايك الكيبورد.");};
+ REC.onend=()=>{REC=null;if(b){b.textContent="🎤";b.classList.add("sec")}if(inp.value.trim()){VOICE_Q=true;sendChat(document.getElementById("cf"))}};
+ b.textContent="⏹ بسمعك…";b.classList.remove("sec");try{REC.start()}catch(e){REC=null}}
+let VOICE_Q=false;
+async function sendChat(f){if(CHAT_WAIT)return;const q=f.q.value.trim();if(!q)return;f.q.value="";CHAT.push({role:"user",text:q});if(VOICE)unlockTTS();CHAT_WAIT=true;render();document.getElementById("chatEnd")?.scrollIntoView();
+ try{const a=await askAI(q,CHAT.slice(-11,-1));CHAT.push({role:"model",text:a});if(VOICE)say(a)}catch(e){CHAT.push({role:"model",text:"⚠ "+e.message})}
  CHAT_WAIT=false;aiStatus("");localStorage.setItem("farmApp.chat",JSON.stringify(CHAT.slice(-40)));render();document.getElementById("chatEnd")?.scrollIntoView()}
 P.ai=()=>{const k=aiKey(),QUICK=["إيه أنسب محصول أزرعه في كل قطعة الموسم الجاي؟","اكتبلي اتفاق مزارعة بسيط بيني وبين المزارع","إزاي أعرف إن المزارع بيدّيني نصيبي صح في القسمة؟","أخزن القمح ولا أبيعه وقت الحصاد؟","إيه الأوراق اللي لازم أحتفظ بيها لكل أرض؟"];
  return `<div class="card"><h2>🤖 المساعد الزراعي</h2>
@@ -421,9 +440,11 @@ P.ai=()=>{const k=aiKey(),QUICK=["إيه أنسب محصول أزرعه في ك�
  `<div id="keybox"><label>الصق مفتاح Gemini هنا<input id="kin" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="AIza..." dir="ltr"></label>
  <div class="row" style="margin-top:8px"><button class="btn sec" onclick="pasteKey()">📋 لصق</button><button class="btn" onclick="saveKey(document.getElementById('kin').value)">💾 حفظ المفتاح</button></div></div>`}
  <p class="mut">🔒 اللي بيتبعت لجوجل: أسماء القطع ومساحاتها والمحاصيل والتواريخ وسؤالك بس. الكروكي والحدود والفلوس والصور مش بتتبعت.</p></div>
- <div class="card chat">${CHAT.map(c=>c.role==="user"?`<div class="u">🧑 ${esc(c.text)}</div>`:`<div class="ai">${md(c.text)}</div>`).join("")||'<p class="mut">اسأل أي سؤال عن الزراعة أو الأرض أو المزارعة.</p>'}${CHAT_WAIT?`<div class="ai" id="aistat">${esc(AISTAT||"⏳ بيفكر…")}</div>`:""}<span id="chatEnd"></span>
+ <div class="card chat">${CHAT.map((c,i)=>c.role==="user"?`<div class="u">🧑 ${esc(c.text)}</div>`:`<div class="ai">${md(c.text)}${"speechSynthesis" in window?`<div style="text-align:left"><button class="btn sm sec" onclick="say(CHAT[${i}].text)">🔊 اسمع</button></div>`:""}</div>`).join("")||'<p class="mut">اسأل أي سؤال عن الزراعة أو الأرض أو المزارعة.</p>'}${CHAT_WAIT?`<div class="ai" id="aistat">${esc(AISTAT||"⏳ بيفكر…")}</div>`:""}<span id="chatEnd"></span>
  <div class="chips">${QUICK.map(q=>`<button class="btn sm sec" onclick="const f=document.getElementById('cf');f.q.value=this.textContent;sendChat(f)">${q}</button>`).join("")}</div>
- <form id="cf" class="f" style="grid-template-columns:1fr auto" onsubmit="event.preventDefault();sendChat(this)"><input name="q" placeholder="اكتب سؤالك… مثلًا: زرعت قمح في ليبيار يوم ١٥ نوفمبر، أعمل إيه؟"><button class="btn ai2">إرسال</button></form>
+ <form id="cf" class="f" style="grid-template-columns:${SR?"auto ":""}1fr auto" onsubmit="event.preventDefault();sendChat(this)">${SR?`<button type="button" id="micb" class="btn sec" onclick="listen()" title="اتكلم">🎤</button>`:""}<input name="q" placeholder="اكتب أو اتكلم… مثلًا: زرعت قمح في ليبيار يوم ١٥ نوفمبر، أعمل إيه؟"><button class="btn ai2">إرسال</button></form>
+ <label class="row" style="flex-direction:row;gap:6px;margin-top:4px"><input type="checkbox" style="width:auto" ${VOICE?"checked":""} onchange="VOICE=this.checked;localStorage.setItem('farmApp.voice',VOICE?'1':'');if(!VOICE)speechSynthesis.cancel()"> 🔊 يرد عليا بالصوت</label>
+ ${SR?"":`<p class="mut">🎤 للكلام: دوس على خانة الكتابة واستخدم زرار الميكروفون اللي في كيبورد الموبايل.</p>`}
  ${CHAT.length?`<button class="btn sm del" onclick="CHAT=[];localStorage.removeItem('farmApp.chat');render()">مسح المحادثة</button>`:""}</div>`};
 function historyItems(){const it=[];
  D.seasons.forEach(s=>it.push({date:s.sowDate,plot:s.plotId,k:"زراعة",ic:"🌱",t:`زراعة ${s.crop}${s.variety?" ("+s.variety+")":""} — ${fmt(s.area)} ط${s.farmer?" — المزارع: "+s.farmer:""}`}));
