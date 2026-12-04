@@ -362,16 +362,31 @@ function saveKey(v){v=String(v||"").trim().replace(/\s+/g,"");if(!v)return alert
  localStorage.setItem(AIKEY,v);localStorage.removeItem(AIKEY+".model");alert("تم حفظ المفتاح ✓");render()}
 function changeKey(){localStorage.removeItem(AIKEY);render();setTimeout(()=>document.getElementById("kin")?.focus(),50)}
 async function pasteKey(){try{const t=await navigator.clipboard.readText();document.getElementById("kin").value=t.trim()}catch(e){alert("المتصفح ما سمحش باللصق التلقائي — دوس مطوّل في الخانة واختار «لصق»")}}
-async function pickModel(k){const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":k}});const j=await r.json();
+async function pickModel_unused(k){const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":k}});const j=await r.json();
  const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/",""));
  const pick=ok.find(n=>n==="gemini-flash-latest")||ok.filter(n=>/^gemini-[\d.]+-flash$/.test(n)).sort().pop()||ok.find(n=>/flash/.test(n)&&!/image|tts|live|lite/.test(n))||ok[0];
  if(!pick)throw new Error("مش لاقي موديل متاح للمفتاح ده");localStorage.setItem(AIKEY+".model",pick);return pick}
-async function askAI(prompt,history,retry){const k=aiKey();if(!k){go("ai");throw new Error("حط مفتاح Gemini الأول من صفحة المساعد")}
+async function callModel(k,model,body){const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body});
+ let j={};try{j=await r.json()}catch(e){}return {r,j,msg:j.error?.message||""}}
+async function listModels(k){const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":k}});const j=await r.json();
+ return (j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/","")).filter(n=>/^gemini/.test(n)&&!/image|tts|live|audio|embed|exp|preview/.test(n));}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// يجرب الموديل المحفوظ، ولو مشغول يستنى ويعيد، وبعدين يجرب موديلات تانية متاحة
+async function askAI(prompt,history){const k=aiKey();if(!k){go("ai");throw new Error("حط مفتاح Gemini الأول من صفحة المساعد")}
  const contents=[...(history||[]).map(h=>({role:h.role==="user"?"user":"model",parts:[{text:h.text}]})),{role:"user",parts:[{text:prompt}]}];
- const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+(localStorage.getItem(AIKEY+".model")||"gemini-flash-latest")+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},
-  body:JSON.stringify({systemInstruction:{parts:[{text:farmContext()}]},contents})});
- const j=await r.json();if(!r.ok){if(!retry&&(r.status===404||/model|no longer|not found|not supported/i.test(j.error?.message||""))){await pickModel(k);return askAI(prompt,history,1)}if(r.status===400||r.status===403||/API key/i.test(j.error?.message||""))throw new Error("المفتاح مش شغال (ممكن يكون اتحذف أو غلط). افتح 🤖 المساعد ودوس «تغيير المفتاح» وحط مفتاح جديد.");throw new Error(j.error?.message||("خطأ "+r.status))}
- return j.candidates?.[0]?.content?.parts?.map(p=>p.text).join("")||"(مافيش رد)";}
+ const body=JSON.stringify({systemInstruction:{parts:[{text:farmContext()}]},contents});
+ const first=localStorage.getItem(AIKEY+".model")||"gemini-flash-latest";let queue=[first],listed=false,last="";
+ for(let i=0;i<queue.length&&i<6;i++){const m=queue[i];
+  for(let t=0;t<2;t++){const {r,j,msg}=await callModel(k,m,body);
+   if(r.ok){if(m!==first)localStorage.setItem(AIKEY+".model",m);return j.candidates?.[0]?.content?.parts?.map(p=>p.text).join("")||"(مافيش رد)"}
+   last=msg;
+   if(r.status===400&&/API key/i.test(msg)||r.status===403)throw new Error("المفتاح مش شغال (ممكن يكون اتحذف أو غلط). افتح 🤖 المساعد ودوس «تغيير المفتاح» وحط مفتاح جديد.");
+   const busy=r.status===503||r.status===429||r.status===500||/demand|overload|unavailable|try again|quota|exhausted/i.test(msg);
+   if(busy&&t===0){await sleep(2500);continue}
+   break}
+  if(!listed){listed=true;try{const all=await listModels(k);const rank=n=>(/flash-latest/.test(n)?0:/flash$/.test(n)?1:/flash-lite/.test(n)?2:/flash/.test(n)?3:/pro/.test(n)?4:5);
+   all.sort((a,b)=>rank(a)-rank(b)||b.localeCompare(a)).forEach(n=>{if(!queue.includes(n))queue.push(n)})}catch(e){}}}
+ throw new Error("الذكاء الصناعي عند جوجل مشغول دلوقتي ومش راضي يرد. جرّب تاني بعد دقيقة أو اتنين."+(last?"\n("+last+")":""))}
 async function seasonAI(id,btn){const s=D.seasons.find(x=>x.id===id);btn.disabled=true;btn.textContent="⏳ بيفكر…";
  try{s.ai=await askAI(`عايز برنامج ونصايح تفصيلية لموسم ${s.crop}${s.variety?" صنف "+s.variety:""} في ${plotName(s.plotId)} على ${s.area} قيراط، تاريخ الزراعة ${s.sowDate}${s.note?"، ملاحظات: "+s.note:""}. قسّم الرد:
 ١) جدول مواعيد بالتاريخ الفعلي (ري، تسميد بالكميات للفدان، مقاومة حشائش، رش وقائي) لحد الحصاد.
