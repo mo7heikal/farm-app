@@ -78,6 +78,16 @@ header,body.dark header{background:#1e3822}header h1{display:flex;align-items:ce
 .sw span{width:42px;height:24px;border-radius:12px;background:#bbb;position:relative;transition:.2s;flex:none}.sw span:after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
 .sw input:checked+span{background:var(--acc)}.sw input:checked+span:after{right:21px}
 .stopv{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:30;display:none;background:#d93b3b;color:#fff;border:0;border-radius:24px;padding:10px 20px;font:inherit;font-weight:bold;box-shadow:0 4px 14px #0004;cursor:pointer}.stopv.on{display:block}
+.chat{padding:8px;background:#ece5dd}body.dark .chat{background:#0b141a}
+.wa{display:flex;flex-direction:column;gap:6px;min-height:120px}
+.bub{max-width:85%;padding:7px 10px 5px;border-radius:12px;box-shadow:0 1px 1px #0000001a;line-height:1.6;word-wrap:break-word;font-size:15px}
+.bub.me{align-self:flex-start;background:#d9fdd3;color:#111;border-top-right-radius:2px}
+.bub.bot{align-self:flex-end;background:#fff;color:#111;border-top-left-radius:2px}
+body.dark .bub.me{background:#005c4b;color:#e9edef}body.dark .bub.bot{background:#202c33;color:#e9edef}
+.bub h4{margin:6px 0 2px}.tm{display:block;text-align:left;font-size:11px;color:#667781;margin-top:2px}body.dark .tm{color:#8696a0}
+.bf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}.bf .tm{margin:0}
+.lk{background:none;border:0;color:#027eb5;font:inherit;font-size:13px;cursor:pointer;padding:0}body.dark .lk{color:#53bdeb}
+.bub.live{opacity:.75;font-style:italic;border:1px dashed #25d366}.typing{font-style:italic;color:#667781!important}
 @media print{nav,header .row,.btn,form.f,details:not([open]){display:none!important}}
 </style>
 </head>
@@ -93,7 +103,7 @@ header,body.dark header{background:#1e3822}header h1{display:flex;align-items:ce
 <div id="lb" onclick="this.style.display='none'"><img></div>
 <script>
 // إظهار أي خطأ على الشاشة (للتشخيص على الموبايل)
-const APPV="v13";
+const APPV="v14";
 window.addEventListener("error",e=>showErr((e.message||"خطأ")+" @"+(e.lineno||"")));
 window.addEventListener("unhandledrejection",e=>showErr("Promise: "+(e.reason&&e.reason.message||e.reason)));
 function showErr(m){let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99;background:#b23b3b;color:#fff;padding:8px;font-size:13px;direction:ltr";b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent="⚠ "+APPV+" "+m+" (اضغط للإخفاء — ابعت صورة منها)"}
@@ -421,7 +431,7 @@ async function seasonAI(id,btn){const s=D.seasons.find(x=>x.id===id);btn.disable
 ٤) نصايح للمالك: يتابع إيه مع المزارع، وإزاي يحضر القسمة، والبيع أو التخزين أحسن امتى.
 ٥) يتزرع إيه بعده ومواعيده.`);s.aiDate=today();save()}catch(e){alert(e.message);btn.disabled=false;btn.textContent="🤖 نصائح الذكاء الصناعي"}}
 let CHAT=JSON.parse(localStorage.getItem("farmApp.chat")||"[]");
-let CHAT_WAIT=false;
+let CHAT_WAIT=false;const hm=()=>new Date().toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
 // ===== الصوت: كلام → نص (ميكروفون) ونص → كلام (رد صوتي) — مجاني من المتصفح =====
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let VOICE=localStorage.getItem("farmApp.voice")==="1";
@@ -457,15 +467,16 @@ let REC=null;
 function listen(){const b=document.getElementById("micb");if(REC){REC.stop();return}
  stopSay();
  REC=new SR();REC.lang="ar-EG";REC.interimResults=true;REC.continuous=false;const inp=document.querySelector("#cf input");
- REC.onresult=e=>{inp.value=[...e.results].map(r=>r[0].transcript).join(" ");if(e.results[e.results.length-1].isFinal){REC.stop()}};
+ const lb=document.getElementById("livebub");if(lb){lb.style.display="block";lb.textContent="🎤 بسمعك…";lb.scrollIntoView({block:"end"})}
+ REC.onresult=e=>{inp.value=[...e.results].map(r=>r[0].transcript).join(" ");inp.style.height="auto";inp.style.height=Math.min(inp.scrollHeight,140)+"px";if(lb){lb.textContent="🎤 "+inp.value;lb.scrollIntoView({block:"end"})}if(e.results[e.results.length-1].isFinal){REC.stop()}};
  REC.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")alert("اسمح للموقع باستخدام الميكروفون من إعدادات Safari، أو استخدم مايك الكيبورد.");};
- REC.onend=()=>{REC=null;if(b)b.classList.remove("rec");if(inp.value.trim()){VOICE_Q=true;sendChat(document.getElementById("cf"))}};
+ REC.onend=()=>{REC=null;if(lb)lb.style.display="none";if(b)b.classList.remove("rec");if(inp.value.trim()){VOICE_Q=true;sendChat(document.getElementById("cf"))}};
  b.classList.add("rec");try{REC.start()}catch(e){REC=null}}
 let VOICE_Q=false;
-async function sendChat(f){if(CHAT_WAIT)return;const q=f.q.value.trim();if(!q)return;f.q.value="";CHAT.push({role:"user",text:q});if(VOICE)unlockTTS();CHAT_WAIT=true;render();document.getElementById("chatEnd")?.scrollIntoView();
- try{const a=await askAI(q,CHAT.slice(-11,-1));CHAT.push({role:"model",text:a});if(VOICE)say(a)}catch(e){CHAT.push({role:"model",text:"⚠ "+e.message})}
+async function sendChat(f){if(CHAT_WAIT)return;const q=f.q.value.trim();if(!q)return;f.q.value="";CHAT.push({role:"user",text:q,t:hm()});if(VOICE)unlockTTS();CHAT_WAIT=true;render();document.getElementById("chatEnd")?.scrollIntoView();
+ try{const a=await askAI(q,CHAT.slice(-11,-1));CHAT.push({role:"model",text:a,t:hm()});if(VOICE)say(a)}catch(e){CHAT.push({role:"model",text:"⚠ "+e.message,t:hm()})}
  CHAT_WAIT=false;aiStatus("");localStorage.setItem("farmApp.chat",JSON.stringify(CHAT.slice(-40)));render();document.getElementById("chatEnd")?.scrollIntoView()}
-P.ai=()=>{const k=aiKey(),QUICK=["إيه أنسب محصول أزرعه في كل قطعة الموسم الجاي؟","اكتبلي اتفاق مزارعة بسيط بيني وبين المزارع","إزاي أعرف إن المزارع بيدّيني نصيبي صح في القسمة؟","أخزن القمح ولا أبيعه وقت الحصاد؟","إيه الأوراق اللي لازم أحتفظ بيها لكل أرض؟"];
+P.ai=()=>{const k=aiKey()/*nq*/,_Q=["إيه أنسب محصول أزرعه في كل قطعة الموسم الجاي؟","اكتبلي اتفاق مزارعة بسيط بيني وبين المزارع","إزاي أعرف إن المزارع بيدّيني نصيبي صح في القسمة؟","أخزن القمح ولا أبيعه وقت الحصاد؟","إيه الأوراق اللي لازم أحتفظ بيها لكل أرض؟"];
  return `<div class="card"><h2>🤖 المساعد الزراعي</h2>
  ${k?"":`<div class="alert i"><b>تفعيل مجاني (مرة واحدة، ٢ دقيقة):</b><br>١. افتح <b>aistudio.google.com/apikey</b> وادخل بحساب جوجل.<br>٢. اضغط <b>Create API key</b> وانسخ المفتاح.<br>٣. الصقه هنا واضغط حفظ.<br><span class="mut">المفتاح بيتحفظ على الجهاز ده بس. الخطة المجانية كفاية جدًا للاستخدام ده.</span></div>`}
  ${k?`<div class="row"><span class="tag">🔑 المفتاح محفوظ: ${esc(k.slice(0,6))}…${esc(k.slice(-4))}</span>
@@ -473,8 +484,8 @@ P.ai=()=>{const k=aiKey(),QUICK=["إيه أنسب محصول أزرعه في ك�
  `<div id="keybox"><label>الصق مفتاح Gemini هنا<input id="kin" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="AIza..." dir="ltr"></label>
  <div class="row" style="margin-top:8px"><button class="btn sec" onclick="pasteKey()">📋 لصق</button><button class="btn" onclick="saveKey(document.getElementById('kin').value)">💾 حفظ المفتاح</button></div></div>`}
  <p class="mut">🔒 اللي بيتبعت لجوجل: أسماء القطع ومساحاتها والمحاصيل والتواريخ وسؤالك بس. الكروكي والحدود والفلوس والصور مش بتتبعت.</p></div>
- <div class="card chat">${CHAT.map((c,i)=>c.role==="user"?`<div class="u">🧑 ${esc(c.text)}</div>`:`<div class="ai">${md(c.text)}${"speechSynthesis" in window?`<div style="text-align:left"><button class="btn sm sec" onclick="say(CHAT[${i}].text,this)">🔊 اسمع</button></div>`:""}</div>`).join("")||'<p class="mut">اسأل أي سؤال عن الزراعة أو الأرض أو المزارعة.</p>'}${CHAT_WAIT?`<div class="ai" id="aistat">${esc(AISTAT||"⏳ بيفكر…")}</div>`:""}<span id="chatEnd"></span>
- <div class="chips">${QUICK.map(q=>`<button class="btn sm sec" onclick="const f=document.getElementById('cf');f.q.value=this.textContent;sendChat(f)">${q}</button>`).join("")}</div>
+ <div class="card chat"><div class="wa">${CHAT.map((c,i)=>{const tm=c.t?`<span class="tm">${c.t}</span>`:"";return c.role==="user"?`<div class="bub me">${esc(c.text)}${tm}</div>`:`<div class="bub bot">${md(c.text)}<div class="bf">${"speechSynthesis" in window?`<button class="lk" onclick="say(CHAT[${i}].text,this)">🔊 اسمع</button>`:""}${tm}</div></div>`}).join("")||'<p class="mut" style="text-align:center">ابدأ المحادثة… اكتب سؤالك أو دوس 🎤 واتكلم</p>'}
+ ${CHAT_WAIT?`<div class="bub bot typing" id="aistat">${esc(AISTAT||"⏳ بيكتب…")}</div>`:""}<div class="bub me live" id="livebub" style="display:none"></div><span id="chatEnd"></span></div>
  <form id="cf" class="composer" onsubmit="event.preventDefault();sendChat(this)">
   <textarea name="q" rows="1" placeholder="اكتب سؤالك أو دوس 🎤 واتكلم…" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,140)+'px'" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!/Mobi/.test(navigator.userAgent)){event.preventDefault();sendChat(this.form)}"></textarea>
   ${SR?`<button type="button" id="micb" class="cbtn mic" onclick="listen()" title="اتكلم" aria-label="اتكلم"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>`:""}
