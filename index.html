@@ -68,6 +68,16 @@ body.dark .alert{background:#3a2c1d}body.dark .alert.i{background:var(--acc2)}bo
 body.dark .step.now{background:#3a2c1d}body.dark .rec svg,body.dark .imgs figure{background:#fff;border-radius:8px}body.dark .rec table th{background:#263027}body.dark header{background:#24402a}
 header,body.dark header{background:#1e3822}header h1{display:flex;align-items:center;min-width:0}.logo{height:44px;max-width:100%;object-fit:contain;object-position:right;display:block}
 @media (max-width:700px){.logo{height:38px}}
+.composer{display:flex;align-items:flex-end;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:6px 6px 6px 8px;margin-top:10px;box-shadow:0 1px 6px #0000000d}
+.composer textarea{flex:1;border:0;background:none;resize:none;padding:9px 10px;line-height:1.5;max-height:140px;outline:none;font-size:16px;color:var(--ink)}
+.cbtn{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cbtn.mic{background:var(--acc2);color:var(--acc)}.cbtn.mic.rec{background:#d93b3b;color:#fff;animation:pulse 1.2s infinite}.cbtn.send{background:#6b4fbb;color:#fff}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #d93b3b88}70%{box-shadow:0 0 0 12px #d93b3b00}100%{box-shadow:0 0 0 0 #d93b3b00}}
+.vopts{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px}.vopts select{width:auto;padding:5px 8px}
+.sw{display:flex;align-items:center;gap:8px;flex-direction:row;cursor:pointer;color:var(--ink);font-size:14px}.sw input{display:none}
+.sw span{width:42px;height:24px;border-radius:12px;background:#bbb;position:relative;transition:.2s;flex:none}.sw span:after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:var(--acc)}.sw input:checked+span:after{right:21px}
+.stopv{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:30;display:none;background:#d93b3b;color:#fff;border:0;border-radius:24px;padding:10px 20px;font:inherit;font-weight:bold;box-shadow:0 4px 14px #0004;cursor:pointer}.stopv.on{display:block}
 @media print{nav,header .row,.btn,form.f,details:not([open]){display:none!important}}
 </style>
 </head>
@@ -79,10 +89,11 @@ header,body.dark header{background:#1e3822}header h1{display:flex;align-items:ce
 <div id="sheet" class="sheet" onclick="if(event.target===this)this.classList.remove('on')"><div class="sheetin" id="sheetin"></div></div>
 <input type="file" id="impf" accept=".json" hidden onchange="importData(this)">
 <main id="app"></main>
+<button id="stopv" class="stopv" onclick="stopSay()">⏹ إيقاف الصوت</button>
 <div id="lb" onclick="this.style.display='none'"><img></div>
 <script>
 // إظهار أي خطأ على الشاشة (للتشخيص على الموبايل)
-const APPV="v11";
+const APPV="v12";
 window.addEventListener("error",e=>showErr((e.message||"خطأ")+" @"+(e.lineno||"")));
 window.addEventListener("unhandledrejection",e=>showErr("Promise: "+(e.reason&&e.reason.message||e.reason)));
 function showErr(m){let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99;background:#b23b3b;color:#fff;padding:8px;font-size:13px;direction:ltr";b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent="⚠ "+APPV+" "+m+" (اضغط للإخفاء — ابعت صورة منها)"}
@@ -431,10 +442,13 @@ async function geminiSpeak(text){const k=aiKey();if(!k||!PLAYER)return false;con
  const rate=+((p.inlineData.mimeType||"").match(/rate=(\d+)/)||[0,24000])[1];PLAYER.src=wavURL(p.inlineData.data,rate);await PLAYER.play();return true}
 function deviceSay(t){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();
  (plain(t).match(/[^.!؟?\n]+[.!؟?\n]*/g)||[]).filter(x=>x.trim()).forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang="ar-EG";const v=arVoice();if(v)u.voice=v;speechSynthesis.speak(u)})}
-async function say(t,btn){stopSay();const id=++SPEAKING;if(btn)btn.textContent="⏳ بيجهز الصوت…";
+async function say(t,btn){stopSay();const id=++SPEAKING;speakUI(1);if(btn)btn.textContent="⏳ بيجهز الصوت…";
  let ok=false;try{ok=await geminiSpeak(plain(t).slice(0,1800))}catch(e){ok=false}
- if(id!==SPEAKING)return;if(!ok)deviceSay(t);if(btn)btn.textContent="🔊 اسمع"}
-function stopSay(){SPEAKING++;if(PLAYER){PLAYER.pause()}if("speechSynthesis" in window)speechSynthesis.cancel()}
+ if(id!==SPEAKING)return;if(!ok){speakUI(0);deviceSay(t)}if(btn)btn.textContent="🔊 اسمع"}
+function speakUI(on){const b=document.getElementById("stopv");if(b&&b.classList)b.classList.toggle("on",!!on)}
+if(PLAYER){PLAYER.onplay=()=>speakUI(1);PLAYER.onended=PLAYER.onpause=()=>speakUI(0)}
+setInterval(()=>{if("speechSynthesis" in window&&!(PLAYER&&!PLAYER.paused))speakUI(speechSynthesis.speaking)},500);
+function stopSay(){speakUI(0);SPEAKING++;if(PLAYER){PLAYER.pause()}if("speechSynthesis" in window)speechSynthesis.cancel()}
 function arVoice(){const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang)),q=x=>/premium|enhanced|Majed|Tarik|Laila|Hamed|Shakir/i.test(x.name);
  return v.find(x=>/EG/i.test(x.lang)&&q(x))||v.find(q)||v.find(x=>/EG/i.test(x.lang))||v[0]}
 function unlockTTS(){if(PLAYER){PLAYER.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";PLAYER.play().catch(()=>{})}if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}
@@ -444,8 +458,8 @@ function listen(){const b=document.getElementById("micb");if(REC){REC.stop();ret
  REC=new SR();REC.lang="ar-EG";REC.interimResults=true;REC.continuous=false;const inp=document.querySelector("#cf input");
  REC.onresult=e=>{inp.value=[...e.results].map(r=>r[0].transcript).join(" ");if(e.results[e.results.length-1].isFinal){REC.stop()}};
  REC.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")alert("اسمح للموقع باستخدام الميكروفون من إعدادات Safari، أو استخدم مايك الكيبورد.");};
- REC.onend=()=>{REC=null;if(b){b.textContent="🎤";b.classList.add("sec")}if(inp.value.trim()){VOICE_Q=true;sendChat(document.getElementById("cf"))}};
- b.textContent="⏹ بسمعك…";b.classList.remove("sec");try{REC.start()}catch(e){REC=null}}
+ REC.onend=()=>{REC=null;if(b)b.classList.remove("rec");if(inp.value.trim()){VOICE_Q=true;sendChat(document.getElementById("cf"))}};
+ b.classList.add("rec");try{REC.start()}catch(e){REC=null}}
 let VOICE_Q=false;
 async function sendChat(f){if(CHAT_WAIT)return;const q=f.q.value.trim();if(!q)return;f.q.value="";CHAT.push({role:"user",text:q});if(VOICE)unlockTTS();CHAT_WAIT=true;render();document.getElementById("chatEnd")?.scrollIntoView();
  try{const a=await askAI(q,CHAT.slice(-11,-1));CHAT.push({role:"model",text:a});if(VOICE)say(a)}catch(e){CHAT.push({role:"model",text:"⚠ "+e.message})}
@@ -460,10 +474,12 @@ P.ai=()=>{const k=aiKey(),QUICK=["إيه أنسب محصول أزرعه في ك�
  <p class="mut">🔒 اللي بيتبعت لجوجل: أسماء القطع ومساحاتها والمحاصيل والتواريخ وسؤالك بس. الكروكي والحدود والفلوس والصور مش بتتبعت.</p></div>
  <div class="card chat">${CHAT.map((c,i)=>c.role==="user"?`<div class="u">🧑 ${esc(c.text)}</div>`:`<div class="ai">${md(c.text)}${"speechSynthesis" in window?`<div style="text-align:left"><button class="btn sm sec" onclick="say(CHAT[${i}].text,this)">🔊 اسمع</button></div>`:""}</div>`).join("")||'<p class="mut">اسأل أي سؤال عن الزراعة أو الأرض أو المزارعة.</p>'}${CHAT_WAIT?`<div class="ai" id="aistat">${esc(AISTAT||"⏳ بيفكر…")}</div>`:""}<span id="chatEnd"></span>
  <div class="chips">${QUICK.map(q=>`<button class="btn sm sec" onclick="const f=document.getElementById('cf');f.q.value=this.textContent;sendChat(f)">${q}</button>`).join("")}</div>
- <form id="cf" class="f" style="grid-template-columns:${SR?"auto ":""}1fr auto" onsubmit="event.preventDefault();sendChat(this)">${SR?`<button type="button" id="micb" class="btn sec" onclick="listen()" title="اتكلم">🎤</button>`:""}<input name="q" placeholder="اكتب أو اتكلم… مثلًا: زرعت قمح في ليبيار يوم ١٥ نوفمبر، أعمل إيه؟"><button class="btn ai2">إرسال</button></form>
- <label class="row" style="flex-direction:row;gap:6px;margin-top:4px"><input type="checkbox" style="width:auto" ${VOICE?"checked":""} onchange="VOICE=this.checked;localStorage.setItem('farmApp.voice',VOICE?'1':'');if(!VOICE)stopSay()"> 🔊 يرد عليا بالصوت</label>
- <label style="margin-top:4px">نوع الصوت<select style="width:auto" onchange="localStorage.setItem('farmApp.voiceName',this.value)">${[["Charon","رجالي هادي"],["Orus","رجالي واضح"],["Puck","رجالي حيوي"],["Kore","ستاتي هادي"],["Aoede","ستاتي ودود"]].map(([v,n])=>`<option value="${v}" ${(localStorage.getItem("farmApp.voiceName")||"Charon")===v?"selected":""}>${n}</option>`).join("")}</select></label>
- <p class="mut">الصوت الطبيعي بييجي من Gemini بنفس المفتاح. لو مش متاح أو خلص الحد اليومي، بيرجع لصوت الموبايل.</p>
+ <form id="cf" class="composer" onsubmit="event.preventDefault();sendChat(this)">
+  <textarea name="q" rows="1" placeholder="اكتب سؤالك أو دوس 🎤 واتكلم…" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,140)+'px'" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!/Mobi/.test(navigator.userAgent)){event.preventDefault();sendChat(this.form)}"></textarea>
+  ${SR?`<button type="button" id="micb" class="cbtn mic" onclick="listen()" title="اتكلم" aria-label="اتكلم"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>`:""}
+  <button class="cbtn send" title="إرسال" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="transform:scaleX(-1)"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></form>
+ <div class="vopts"><label class="sw"><input type="checkbox" ${VOICE?"checked":""} onchange="VOICE=this.checked;localStorage.setItem('farmApp.voice',VOICE?'1':'');if(!VOICE)stopSay()"><span></span> 🔊 يرد بالصوت</label>
+ <select onchange="localStorage.setItem('farmApp.voiceName',this.value)">${[["Charon","رجالي هادي"],["Orus","رجالي واضح"],["Puck","رجالي حيوي"],["Kore","ستاتي هادي"],["Aoede","ستاتي ودود"]].map(([v,n])=>`<option value="${v}" ${(localStorage.getItem("farmApp.voiceName")||"Charon")===v?"selected":""}>${n}</option>`).join("")}</select></div>
  ${SR?"":`<p class="mut">🎤 للكلام: دوس على خانة الكتابة واستخدم زرار الميكروفون اللي في كيبورد الموبايل.</p>`}
  ${CHAT.length?`<button class="btn sm del" onclick="CHAT=[];localStorage.removeItem('farmApp.chat');render()">مسح المحادثة</button>`:""}</div>`};
 function historyItems(){const it=[];
