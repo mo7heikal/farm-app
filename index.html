@@ -357,11 +357,16 @@ function farmContext(){const m=MONTHS[new Date().getMonth()];
 القطع: ${D.plots.map(p=>`${p.name} (${p.area} قيراط)`).join("، ")}.
 الزراعات القائمة: ${D.seasons.filter(s=>s.status!=="انتهى").map(s=>`${s.crop}${s.variety?" صنف "+s.variety:""} في ${plotName(s.plotId)} على ${s.area} قيراط، زُرع ${s.sowDate}، الحصاد المتوقع ${expected(s)}`).join("؛ ")||"لا يوجد"}.
 آخر المواسم: ${D.seasons.filter(s=>s.status==="انتهى").slice(-6).map(s=>{const S=seasonSummary(s);return `${s.crop} في ${plotName(s.plotId)} ${s.sowDate.slice(0,7)}${S.per?" إنتاج "+fmt(S.per)+" "+S.u+"/فدان":""}`}).join("؛ ")||"لا يوجد"}.`}
-async function askAI(prompt,history){const k=aiKey();if(!k){go("ai");throw new Error("حط مفتاح Gemini الأول من صفحة المساعد")}
+// اختيار موديل Gemini متاح تلقائيًا (لأن جوجل بتوقف موديلات قديمة)
+async function pickModel(k){const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":k}});const j=await r.json();
+ const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/",""));
+ const pick=ok.find(n=>n==="gemini-flash-latest")||ok.filter(n=>/^gemini-[\d.]+-flash$/.test(n)).sort().pop()||ok.find(n=>/flash/.test(n)&&!/image|tts|live|lite/.test(n))||ok[0];
+ if(!pick)throw new Error("مش لاقي موديل متاح للمفتاح ده");localStorage.setItem(AIKEY+".model",pick);return pick}
+async function askAI(prompt,history,retry){const k=aiKey();if(!k){go("ai");throw new Error("حط مفتاح Gemini الأول من صفحة المساعد")}
  const contents=[...(history||[]).map(h=>({role:h.role==="user"?"user":"model",parts:[{text:h.text}]})),{role:"user",parts:[{text:prompt}]}];
- const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+(localStorage.getItem(AIKEY+".model")||"gemini-2.5-flash")+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},
+ const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+(localStorage.getItem(AIKEY+".model")||"gemini-flash-latest")+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},
   body:JSON.stringify({systemInstruction:{parts:[{text:farmContext()}]},contents})});
- const j=await r.json();if(!r.ok)throw new Error(j.error?.message||("خطأ "+r.status));
+ const j=await r.json();if(!r.ok){if(!retry&&(r.status===404||/model|no longer|not found|not supported/i.test(j.error?.message||""))){await pickModel(k);return askAI(prompt,history,1)}throw new Error(j.error?.message||("خطأ "+r.status))}
  return j.candidates?.[0]?.content?.parts?.map(p=>p.text).join("")||"(مافيش رد)";}
 async function seasonAI(id,btn){const s=D.seasons.find(x=>x.id===id);btn.disabled=true;btn.textContent="⏳ بيفكر…";
  try{s.ai=await askAI(`عايز برنامج ونصايح تفصيلية لموسم ${s.crop}${s.variety?" صنف "+s.variety:""} في ${plotName(s.plotId)} على ${s.area} قيراط، تاريخ الزراعة ${s.sowDate}${s.note?"، ملاحظات: "+s.note:""}. قسّم الرد:
