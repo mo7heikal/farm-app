@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3f7d3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أراضينا">
+<title>أراضينا</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#2b2a26;--mut:#6d6a60;--acc:#3f7d3a;--acc2:#e9f2e6;--wr:#b5651d;--bad:#b23b3b;--line:#e2ddd0;
+--land:#e3efd2;--landb:#6d8f3c;--water:#cfe6f5;--waterb:#3b82b8;--road:#ece3cf;--roadb:#a08550;--sold:#f6dada;--soldb:#b94a4a;--warn:#fff4d6;--muted:#6d6a60}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+header{background:var(--acc);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;flex:1}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{border:0;background:none;padding:7px 11px;border-radius:8px;cursor:pointer;font:inherit;color:var(--mut)}
+nav button.on{background:var(--acc2);color:var(--acc);font-weight:bold}nav button.pl{color:var(--landb)}nav .sep{width:1px;background:var(--line);margin:0 4px}
+main{max-width:1100px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:17px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:14px}
+.kpi{background:var(--acc2);border-radius:10px;padding:12px}.kpi b{display:block;font-size:21px;color:var(--acc)}.kpi span{color:var(--mut);font-size:13px}
+.kpi.neg b{color:var(--bad)}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:13px}
+.rec table th,.rec table td{border:1px solid var(--line)}.rec th{background:#f1f5ea;width:150px;color:var(--ink)}
+.warn{background:var(--warn);border-right:4px solid #d3a21b;padding:10px 14px;border-radius:6px;margin:10px 0}.note{color:var(--mut);font-size:13px}
+.rec svg{width:100%;max-width:640px;height:auto;display:block;margin:6px auto}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit;display:inline-block}
+.btn.sec{background:#fff;color:var(--acc);border:1px solid var(--acc)}.btn.sm{padding:2px 8px;font-size:13px}.btn.del{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+form.f{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end;margin-bottom:10px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);width:100%}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;background:var(--acc2);color:var(--acc)}
+.tag.w{background:#fbeedd;color:var(--wr)}.tag.b{background:#f6e1e1;color:var(--bad)}.tag.g{background:#eee;color:var(--mut)}
+.alert{padding:9px 12px;border-radius:8px;margin-bottom:6px;background:#fbeedd;border-right:4px solid var(--wr)}.alert.i{background:var(--acc2);border-color:var(--acc)}
+.mut{color:var(--mut);font-size:13px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.imgs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.imgs figure{margin:0;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fafafa}
+.imgs img{width:100%;border-radius:6px;cursor:zoom-in}.imgs figcaption{font-size:13px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.plotcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-bottom:14px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;border-top:4px solid var(--landb)}.pc:hover{box-shadow:0 2px 10px #0001}
+.pc h3{margin:0 0 4px;font-size:16px}
+details>summary{cursor:pointer;color:var(--acc);font-weight:600;margin:6px 0}
+#lb{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:50}#lb img{max-width:95%;max-height:95%}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.step{display:flex;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line)}.step .d{min-width:92px;color:var(--mut);font-size:13px}.step.past{opacity:.55}.step.now{background:#fff6e6;border-radius:6px}
+.season{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;border-right:4px solid var(--acc)}.season.done{border-right-color:#bbb}
+.season h3{margin:0;font-size:16px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.hist{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.hist .ic{font-size:20px}.hist .d{font-size:12px;color:var(--mut)}
+@media (max-width:700px){body{font-size:16px}header h1{font-size:16px}header .row .btn{padding:5px 8px;font-size:13px}
+ nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}nav button{white-space:nowrap}
+ main{padding:8px}.card{padding:10px;border-radius:10px}form.f{grid-template-columns:1fr 1fr}form.f .btn{grid-column:1/-1;padding:11px}
+ input,select,textarea{font-size:16px;padding:9px}.grid{grid-template-columns:1fr 1fr;gap:8px}.kpi b{font-size:18px}
+ table{font-size:14px}th,td{padding:6px 4px}.rec th{width:90px}}
+.ai{background:#f4f1fb;border-right:4px solid #6b4fbb;border-radius:8px;padding:10px;margin:8px 0;white-space:normal}.ai h4{margin:6px 0 2px}.chat .u{background:var(--acc2);border-radius:8px;padding:8px;margin:6px 0}
+.btn.ai2{background:#6b4fbb}
+@media print{nav,header .row,.btn,form.f,details:not([open]){display:none!important}}
+</style>
+</head>
+<body>
+<header><h1>🌾 أراضينا</h1>
+<div class="row"><button class="btn sec" onclick="exportData()">⬇ نسخة احتياطية</button>
+<label class="btn sec" style="flex-direction:row">⬆ استرجاع<input type="file" accept=".json" hidden onchange="importData(this)"></label>
+<button class="btn sec" onclick="print()">🖨 طباعة</button></div></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<div id="lb" onclick="this.style.display='none'"><img></div>
+<script>
+// كروكي وسجل الحدود المدمج (من ملف سجل الأراضي)
+const SK={};
+// ================= معلومات المحاصيل (البحيرة) =================
+const CROPS={
+ "قمح":{sow:[11],days:160,unit:"أردب",yld:"18–22 أردب + 10–12 حمل تبن",tip:"أفضل ميعاد ١–٢٥ نوفمبر. التأخير بعد ديسمبر يقلل المحصول. ٤–٥ ريات، وآخر رية قبل الحصاد بحوالي ٣ أسابيع.",after:["أرز","ذرة شامية","فول سوداني"]},
+ "برسيم مستديم":{sow:[10,11],days:190,unit:"حشة",yld:"5–6 حشات",tip:"أول حشة بعد ~٦٠ يوم، وبعدها كل ٣٠–٤٠ يوم. يحسّن خصوبة الأرض.",after:["أرز","ذرة شامية","قطن"]},
+ "برسيم تحريش":{sow:[10],days:75,unit:"حشة",yld:"1–2 حشة",tip:"حشة أو اتنين قبل القطن.",after:["قطن"]},
+ "فول بلدي":{sow:[10,11],days:150,unit:"أردب",yld:"10–14 أردب",tip:"آخر أكتوبر لنص نوفمبر. انتبه للهالوك والمن.",after:["أرز","ذرة شامية","فول سوداني"]},
+ "بنجر سكر":{sow:[9,10],days:200,unit:"طن",yld:"25–30 طن",tip:"غالبًا بتعاقد مع مصنع السكر، فالسعر والتسليم معروفين مسبقًا.",after:["أرز","ذرة شامية"]},
+ "بصل (شتلات)":{sow:[12,1],days:150,unit:"طن",yld:"15–20 طن",tip:"الشتل ديسمبر ويناير. عمالة كتير وسعر متذبذب.",after:["أرز","ذرة شامية"]},
+ "بطاطس":{sow:[1,9,10],days:110,unit:"طن",yld:"12–15 طن",tip:"صيفي يناير، ونيلي سبتمبر وأكتوبر. التقاوي غالية.",after:["ذرة شامية","برسيم مستديم","قمح"]},
+ "أرز":{sow:[5,6],days:130,unit:"طن",yld:"3.5–4 طن",tip:"اتأكد إن الأرض في الزمام المسموح السنة دي. حرق القش ممنوع والغرامة على الحائز.",after:["برسيم مستديم","قمح","فول بلدي","بنجر سكر"]},
+ "ذرة شامية":{sow:[5,6,7],days:120,unit:"أردب",yld:"22–26 أردب",tip:"صيفي مايو ويونيو، ونيلي يوليو. الحطب يتباع أو يتعمل سيلاج.",after:["قمح","برسيم مستديم","فول بلدي","بنجر سكر"]},
+ "قطن":{sow:[3,4],days:180,unit:"قنطار",yld:"7–9 قنطار",tip:"الجني سبتمبر وأكتوبر.",after:["قمح","برسيم مستديم"]},
+ "فول سوداني":{sow:[5],days:130,unit:"أردب",yld:"15–20 أردب",tip:"للأراضي الخفيفة والرملية.",after:["قمح","فول بلدي","برسيم مستديم"]},
+ "طماطم":{sow:[2,3,7,8],days:120,unit:"طن",yld:"20–30 طن",tip:"ربح عالي ومخاطرة كبيرة.",after:["برسيم مستديم","قمح"]}
+};
+// ================= برامج المحاصيل: خطوات بأيام من تاريخ الزراعة (تقريبية للبحيرة) =================
+const PROG={
+ "قمح":[[-7,"🧪","تجهيز الأرض: حرث وتسوية جيدة + سماد بلدي وسوبر فوسفات (١٠٠–١٥٠ كجم/فدان) قبل الزراعة"],[0,"🌱","الزراعة: تقاوي ٥٠–٦٠ كجم/فدان. أصناف مقترحة: مصر ٣، سخا ٩٥، جيزة ١٧١"],[21,"💧","رية المحاياة + أول دفعة نيتروجين (حوالي ثلث الكمية)"],[30,"🌿","مقاومة الحشائش (عريضة/رفيعة) لو ظهرت"],[45,"💧","رية + الدفعة التانية من النيتروجين"],[60,"🔍","متابعة الصدأ الأصفر والمخطط (يناير وفبراير خاصة مع الشبورة) — الرش أول ما يظهر"],[75,"💧","رية + آخر دفعة نيتروجين (ماتتأخرش عن كده)"],[95,"🌾","طرد السنابل: رية مهمة جدًا — تجنب الري وقت الرياح علشان الرقاد"],[115,"💧","رية الامتلاء (طور اللبن) — مهمة للوزن"],[130,"🚫","آخر رية تقريبًا — بعد كده وقف الري"],[150,"📋","اتفق مع المزارع على ميعاد الحصاد والدراس والميزان. جهّز الشكاير والمخزن"],["H","🌾","الحصاد والقسمة — احضر الوزن. افتكر التبن كمان (بيتقسم حسب الاتفاق)"]],
+ "برسيم مستديم":[[0,"🌱","الزراعة: ٢٠–٢٥ كجم تقاوي/فدان + ١٠٠ كجم سوبر فوسفات"],[15,"💧","رية المحاياة"],[60,"✂","الحشة الأولى (تقريبًا) — وبعدها رية"],[95,"✂","الحشة التانية"],[130,"✂","الحشة التالتة"],[160,"✂","الحشة الرابعة"],[185,"✂","آخر حشة أو ترك للتقاوي"],["H","📋","نهاية البرسيم — حضّر الأرض للمحصول الصيفي (أرز/ذرة)"]],
+ "برسيم تحريش":[[0,"🌱","الزراعة"],[55,"✂","الحشة الأولى"],["H","📋","آخر حشة وتجهيز الأرض للقطن"]],
+ "فول بلدي":[[-5,"🧪","سوبر فوسفات ١٠٠–١٥٠ كجم + تلقيح البذرة بالعقدين لو متاح"],[0,"🌱","الزراعة: ٤٠–٥٠ كجم/فدان. أصناف: سخا ٤، مصر ٣، جيزة ٧١٦"],[25,"💧","رية المحاياة"],[40,"🔍","متابعة الهالوك — المقاومة بدري"],[60,"🔍","متابعة المن والتبقع البني والصدأ"],[75,"💧","رية التزهير — الري الخفيف"],[100,"💧","رية العقد — مهمة"],[125,"🚫","وقف الري"],["H","🌾","الحصاد لما ٧٥٪ من القرون تسود"]],
+ "بنجر سكر":[[0,"🌱","الزراعة (غالبًا بتعاقد مع المصنع — احتفظ بنسخة من العقد)"],[30,"✂","الخف والترقيع"],[35,"🧪","التسميد النيتروجيني (دفعة أولى)"],[60,"🧪","الدفعة التانية من التسميد"],[90,"🔍","متابعة دودة ورق القطن والبرقش"],[170,"🚫","وقف الري قبل التقليع بحوالي ٣–٤ أسابيع"],["H","🚚","التقليع والتوريد للمصنع حسب ميعاد التعاقد — تابع إيصال التوريد والوزن والحلاوة"]],
+ "بصل (شتلات)":[[0,"🌱","الشتل"],[20,"💧","رية + مقاومة حشائش"],[30,"🧪","تسميد نيتروجيني"],[60,"🔍","متابعة البياض الزغبي والتربس"],[120,"🚫","وقف الري لما الأوراق تبدأ ترقد"],["H","🧅","التقليع والعلاج (التجفيف) قبل البيع أو التخزين"]],
+ "بطاطس":[[0,"🌱","الزراعة (التقاوي غالية — سجّل مصدرها)"],[25,"💧","رية + تسميد"],[40,"⛏","التحضين (الترديم)"],[50,"🔍","متابعة الندوة المتأخرة خاصة مع الرطوبة"],[90,"🚫","وقف الري قبل التقليع بأسبوعين"],["H","🥔","التقليع — راقب السعر قبل البيع"]],
+ "أرز":[[-30,"⚠","اتأكد إن القطعة في الزمام المسموح بزراعة الأرز السنة دي (الجمعية الزراعية)"],[0,"🌱","الشتل / البدار. أصناف: سخا ١٠٨، جيزة ١٧٨، سخا ١٠٦"],[10,"🌿","مقاومة الحشائش"],[20,"🧪","التسميد النيتروجيني (دفعة)"],[45,"🧪","دفعة التسميد التانية"],[60,"🔍","متابعة اللفحة وصانعة الأنفاق"],[110,"🚫","وقف الري قبل الحصاد بحوالي أسبوعين"],["H","🌾","الحصاد والقسمة. ممنوع حرق القش — اتفق على كبسه أو بيعه"]],
+ "ذرة شامية":[[0,"🌱","الزراعة: هجين فردي (١٠ أو ١٦٨ أو ...)"],[12,"💧","رية المحاياة"],[21,"✂","الخف لنبات واحد في الجورة"],[25,"🧪","دفعة نيتروجين أولى قبل رية المحاياة/بعدها"],[35,"🔍","متابعة دودة الحشد الخريفية (مهمة جدًا) وثاقبات الساق"],[45,"🧪","آخر دفعة تسميد"],[60,"🌼","التزهير — الري مهم جدًا (ماتعطّشش الذرة)"],[100,"🚫","وقف الري"],["H","🌽","الحصاد — والحطب ليه قيمة (بيع أو سيلاج)"]],
+ "قطن":[[0,"🌱","الزراعة. الصنف حسب التوصية للمنطقة (جيزة ٨٦/٩٤)"],[25,"✂","الخف"],[30,"💧","رية المحاياة + تسميد"],[60,"🔍","متابعة دودة اللوز والعنكبوت"],[90,"🔍","متابعة دودة اللوز القرنفلية والشوكية"],[150,"🚫","وقف الري"],["H","🧺","الجني (على دفعات) — سجّل كل جنية"]],
+ "فول سوداني":[[0,"🌱","الزراعة"],[20,"💧","ري خفيف منتظم"],[40,"⛏","العزيق والترديم"],[45,"🧪","جبس زراعي وقت التزهير"],[110,"🚫","تقليل الري"],["H","🥜","التقليع والتجفيف"]],
+ "طماطم":[[0,"🌱","الشتل"],[15,"🧪","تسميد"],[30,"🔍","متابعة التوتا أبسولوتا والندوة"],[60,"🔍","العقد — رش وقائي والمحافظة على انتظام الري"],["H","🍅","بداية الجمع — الجمع على دفعات، سجّل كل دفعة"]]
+};
+// برنامج أي محصول (لو مش في القائمة، برنامج عام بالنسبة لمدته)
+function program(s){const d=+s.days||crop(s.crop).days,H=expected(s);
+ const base=PROG[s.crop]||[[0,"🌱","الزراعة"],[Math.round(d*.15),"💧","رية + أول دفعة تسميد"],[Math.round(d*.35),"🔍","متابعة الآفات والحشائش"],[Math.round(d*.6),"🧪","آخر دفعة تسميد"],[d-14,"📋","تجهيز الحصاد واتفاق القسمة"],["H","🌾","الحصاد"]];
+ const k=d/crop(s.crop).days; // لو المدة اتعدلت يدويًا
+ return base.map(([x,i,t])=>({date:x==="H"?H:addDays(s.sowDate,x<=0?x:Math.round(x*k)),icon:i,text:t}));}
+
+const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const DEF={units:["أردب","طن","كيلو","قنطار","حشة","حمل","شيكارة","جوال","وحدة"],
+ moveIn:["شراء","إضافة يدوية","مرتجع"],moveOut:["بيع","استهلاك البيت","هدية","زكاة","تالف","تحويل"],
+ moneyIn:["إيجار","بيع تبن/قش/حطب","تعويض","أخرى"],moneyOut:["ضريبة أطيان","جمعية زراعية","تطهير مصارف/قنايات","مشاركة في مصروف زراعة","تقاوي/سماد","نقل","غرامة","قانوني/تسجيل","مساحة/رفع","أخرى"]};
+
+// ================= البيانات =================
+const KEY="farmApp.v1";
+const seed=()=>({settings:{farmer:"",split:50},
+ plots:[{id:"p1",name:"أرض الأربعين",area:41.5,note:""},
+  {id:"p2",name:"أرض ليبيار",area:25,note:""},
+  {id:"p3",name:"أرض الخصم",area:11.4,note:""}],
+ seasons:[],harvests:[],moves:[],money:[],notes:[],images:[],crops:{}});
+let D=JSON.parse(localStorage.getItem(KEY)||"null")||seed();
+// ترحيل من النسخة الأولى
+D.money??=[];D.sk??={};D.notes??=[];D.images??=[];D.crops??={};
+if(D.expenses){D.expenses.forEach(e=>D.money.push({...e,dir:"مصروف"}));delete D.expenses}
+D.moves.forEach(m=>m.dir??=(DEF.moveIn.includes(m.type)?"in":"out"));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert("المساحة امتلأت (غالبًا بسبب الصور). احذف صورة كبيرة أو خد نسخة احتياطية.")}render()}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fmt=n=>(+n||0).toLocaleString("ar-EG",{maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const daysTo=d=>Math.round((new Date(d)-new Date(today()))/864e5);
+const plotName=id=>(D.plots.find(p=>p.id===id)||{}).name||"—";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const vals=f=>Object.fromEntries(new FormData(f));
+const crop=c=>D.crops[c]||CROPS[c]||{sow:[],days:120,unit:"وحدة",yld:"",tip:"",after:[]};
+const allCrops=()=>[...new Set([...Object.keys(CROPS),...Object.keys(D.crops),...D.seasons.map(s=>s.crop),...D.moves.map(m=>m.crop)])].filter(Boolean);
+const used=(arr,k)=>D[arr].map(x=>x[k]).filter(Boolean);
+// قائمة اقتراحات مع إمكانية الكتابة الحرة
+const dl=(id,list)=>`<datalist id="${id}">${[...new Set(list)].map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`;
+const free=(name,id,list,val="",ph="اختر أو اكتب")=>`<input name="${name}" list="${id}" value="${esc(val)}" placeholder="${ph}" autocomplete="off">${dl(id,list)}`;
+const plotSel=(sel,blank)=>`<select name="plotId">${blank?`<option value="">— بدون / الكل —</option>`:""}${D.plots.map(p=>`<option value="${p.id}" ${p.id===sel?"selected":""}>${esc(p.name)}</option>`).join("")}</select>`;
+const expected=s=>s.expected||addDays(s.sowDate,+s.days||crop(s.crop).days);
+const units=()=>[...DEF.units,...used("harvests","unit"),...used("moves","unit")];
+const delBtn=(arr,id)=>`<button class="btn del sm" onclick="del('${arr}','${id}')">حذف</button>`;
+function del(arr,id){if(confirm("متأكد من الحذف؟")){D[arr]=D[arr].filter(x=>x.id!==id);save()}}
+function edit(arr,id,k,msg){const x=D[arr].find(r=>r.id===id);const v=prompt(msg||"القيمة الجديدة:",x[k]??"");if(v!==null){x[k]=isNaN(+x[k])||x[k]===""?v:+v;save()}}
+
+function stock(pid){const m={};const k=(c,u)=>m[c+"|"+u]??=({crop:c,unit:u,in:0,bought:0,out:0,sold:0,value:0,cost:0});
+ D.harvests.forEach(h=>{const s=D.seasons.find(x=>x.id===h.seasonId);if(!s||(pid&&s.plotId!==pid))return;k(s.crop,h.unit).in+=h.qty*h.share/100});
+ D.moves.filter(v=>!pid||v.plotId===pid).forEach(v=>{const r=k(v.crop,v.unit),t=v.qty*(v.price||0);
+  if(v.dir==="in"){r.bought+= +v.qty;r.cost+=t}else{r.out+= +v.qty;if(v.type==="بيع"){r.sold+= +v.qty;r.value+=t}}});
+ return Object.values(m);}
+function totals(y,pid){const f=x=>(!y||String(x.date).startsWith(y))&&(!pid||x.plotId===pid);
+ const sales=D.moves.filter(v=>f(v)&&v.dir==="out"&&v.type==="بيع").reduce((a,v)=>a+v.qty*(v.price||0),0);
+ const buys=D.moves.filter(v=>f(v)&&v.dir==="in").reduce((a,v)=>a+v.qty*(v.price||0),0);
+ const inc=D.money.filter(e=>f(e)&&e.dir==="دخل").reduce((a,e)=>a+ +e.amount,0);
+ const out=D.money.filter(e=>f(e)&&e.dir!=="دخل").reduce((a,e)=>a+ +e.amount,0);
+ return {sales,buys,inc,out,net:sales+inc-buys-out};}
+
+// ================= التنقل =================
+let tab=decodeURIComponent(location.hash.slice(1))||"home";
+const TABS={home:"الرئيسية",ai:"🤖 المساعد",history:"السجل التاريخي",harvest:"الحصاد والقسمة",store:"المخزن (بيع/شراء)",money:"الحسابات",advice:"نصائح ومواعيد",settings:"الإعدادات"};
+function render(){
+ document.getElementById("nav").innerHTML=`<button class="${tab==="home"?"on":""}" onclick="go('home')">الرئيسية</button><span class="sep"></span>`+
+  D.plots.map(p=>`<button class="pl ${tab==="plot:"+p.id?"on":""}" onclick="go('plot:${p.id}')">📍 ${esc(p.name)}</button>`).join("")+`<span class="sep"></span>`+
+  Object.entries(TABS).slice(1).map(([k,v])=>`<button class="${k===tab?"on":""}" onclick="go('${k}')">${v}</button>`).join("");
+ const [t,id]=tab.split(":");
+ document.getElementById("app").innerHTML=(t==="plot"&&D.plots.some(p=>p.id===id))?plotPage(id):(P[t]||P.home)();
+}
+function go(t){tab=t;location.hash=t;render();scrollTo(0,0)}
+window.onhashchange=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&h!==tab){tab=h;render()}};
+const P={};
+
+// ================= الرئيسية =================
+function alertsFor(pid){const a=[];
+ D.seasons.filter(s=>s.status!=="انتهى"&&(!pid||s.plotId===pid)).forEach(s=>{const n=daysTo(expected(s));
+  if(n<0)a.push(`<div class="alert">⏰ ${esc(s.crop)} في ${esc(plotName(s.plotId))}: ميعاد الحصاد المتوقع فات من ${-n} يوم. سجّل الحصاد أو حدّث الحالة.</div>`);
+  else if(n<=21)a.push(`<div class="alert">🌾 ${esc(s.crop)} في ${esc(plotName(s.plotId))}: الحصاد بعد حوالي ${n} يوم (${expected(s)}). اتفق على يوم القسمة واحضرها.</div>`)});
+ D.seasons.filter(s=>s.status!=="انتهى"&&(!pid||s.plotId===pid)).forEach(s=>program(s).forEach(p=>{const k=daysTo(p.date);if(k>=0&&k<=7&&p.date!==expected(s))a.push(`<div class="alert i">${p.icon} ${esc(plotName(s.plotId))} — ${esc(s.crop)}: ${esc(p.text)} <b>(${k?"بعد "+k+" يوم":"النهارده"})</b></div>`)}));
+ D.notes.filter(n=>n.remind&&!n.done&&(!pid||n.plotId===pid)&&daysTo(n.remind)<=7).forEach(n=>a.push(`<div class="alert">📌 ${esc(plotName(n.plotId))}: ${esc(n.text)} (${n.remind}) <button class="btn sm sec" onclick="D.notes.find(x=>x.id==='${n.id}').done=true;save()">تم</button></div>`));
+ return a;}
+P.home=()=>{const y=today().slice(0,4),T=totals(y),a=alertsFor();
+ D.plots.forEach(p=>{if(!D.seasons.some(s=>s.plotId===p.id&&s.status!=="انتهى"))a.push(`<div class="alert i">ℹ ${esc(p.name)}: مافيش زراعة قائمة مسجّلة.</div>`)});
+ if(!D.settings.farmer)a.push(`<div class="alert i">✍ سجّل اسم المزارع من «الإعدادات».</div>`);
+ return `<div class="plotcards">${D.plots.map(p=>{const s=D.seasons.find(s=>s.plotId===p.id&&s.status!=="انتهى");const t=totals(y,p.id);
+  return `<div class="pc" onclick="go('plot:${p.id}')"><h3>📍 ${esc(p.name)}</h3><div class="mut">${fmt(p.area)} ط (${fmt(p.area/24)} فدان)</div>
+  <div style="margin-top:6px">${s?`<span class="tag">${esc(s.crop)}</span> <span class="mut">حصاد ≈ ${expected(s)}</span>`:'<span class="tag g">لا زراعة قائمة</span>'}</div>
+  <div class="mut" style="margin-top:4px">صافي ${y}: ${fmt(t.net)} ج</div></div>`}).join("")}</div>
+ <div class="grid"><div class="kpi"><b>${fmt(T.sales+T.inc)} ج</b><span>إيرادات ${y}</span></div><div class="kpi"><b>${fmt(T.buys+T.out)} ج</b><span>مدفوعات ${y}</span></div>
+ <div class="kpi ${T.net<0?"neg":""}"><b>${fmt(T.net)} ج</b><span>الصافي ${y}</span></div></div>
+ <div class="card"><h2>تنبيهات</h2>${a.join("")||'<p class="mut">لا توجد تنبيهات.</p>'}</div>
+ <div class="card"><h2>المخزن (نصيبنا)</h2>${stockTable()}</div>`};
+
+// ================= صفحة القطعة =================
+function plotPage(id){const p=D.plots.find(x=>x.id===id),y=today().slice(0,4),T=totals(y,id);
+ const ss=D.seasons.filter(s=>s.plotId===id).sort((a,b)=>b.sowDate.localeCompare(a.sowDate)),cur=ss.find(s=>s.status!=="انتهى");
+ const hv=D.harvests.filter(h=>ss.some(s=>s.id===h.seasonId)),imgs=D.images.filter(i=>i.plotId===id);
+ const mv=D.moves.filter(m=>m.plotId===id),mo=D.money.filter(m=>m.plotId===id),nt=D.notes.filter(n=>n.plotId===id);
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">📍 ${esc(p.name)}</h2>
+  <div class="row"><button class="btn sm sec" onclick="edit('plots','${id}','name','اسم القطعة:')">تعديل الاسم</button><button class="btn sm sec" onclick="edit('plots','${id}','area','المساحة بالقيراط:')">تعديل المساحة</button></div></div>
+  <div class="grid" style="margin-top:10px"><div class="kpi"><b>${fmt(p.area)} ط</b><span>${fmt(p.area/24)} فدان ≈ ${fmt(p.area*175.03)} م²</span></div>
+  <div class="kpi"><b>${cur?esc(cur.crop):"—"}</b><span>${cur?"حصاد متوقع "+expected(cur):"لا زراعة قائمة"}</span></div>
+  <div class="kpi"><b>${esc((cur&&cur.farmer)||p.farmer||lastFarmer(id)||D.settings.farmer||"—")}</b><span>المزارع ${cur?"(الموسم الحالي)":""}</span></div>
+  <div class="kpi ${T.net<0?"neg":""}"><b>${fmt(T.net)} ج</b><span>صافي القطعة ${y}</span></div></div>
+  <label>ملاحظات عامة<textarea rows="2" onchange="D.plots.find(x=>x.id==='${id}').note=this.value;save()">${esc(p.note)}</textarea></label>
+  <label style="margin-top:6px">المزارع الافتراضي لهذه القطعة (يتغير لكل موسم من بطاقة الموسم)<input value="${esc(p.farmer||"")}" onchange="D.plots.find(x=>x.id==='${id}').farmer=this.value;save()"></label>
+  ${alertsFor(id).join("")}</div>
+
+ <div class="card rec"><h2>🗺 الكروكي والحدود</h2>
+  ${skOf(id)?`<details open><summary>كروكي وحدود من سجل الأراضي</summary>${skOf(id)}</details>`:`<div class="alert i">مافيش كروكي للقطعة دي لسه. لو معاك ملف <b>كروكي_وحدود.json</b> ارفقه: <label class="btn sm" style="display:inline-block">📎 إرفاق ملف الكروكي<input type="file" accept=".json,application/json" hidden onchange="importSK(this)"></label> أو ارفع صورة من تحت.</div>`}
+  <h2 style="margin-top:12px">صور وكروكيات مرفوعة</h2>
+  <div class="row"><label class="btn sec" style="flex-direction:row">➕ رفع صورة / كروكي / ورقة<input type="file" accept="image/*" multiple hidden onchange="addImages(this,'${id}')"></label>
+  <span class="mut">صورة عقد، كروكي مساحة، صورة من الخريطة… (بتتصغّر تلقائيًا علشان المساحة)</span></div>
+  <div class="imgs" style="margin-top:10px">${imgs.map(i=>`<figure><img src="${i.data}" onclick="lbx(this.src)"><figcaption><span>${esc(i.name)}</span><span><button class="btn sm sec" onclick="edit('images','${i.id}','name','وصف الصورة:')">✎</button> ${delBtn("images",i.id)}</span></figcaption></figure>`).join("")}</div></div>
+
+ <div class="card"><h2>🌱 الزراعات</h2>${seasonForm(id)}${seasonTable(ss)}</div>
+ <div class="card"><h2>🌾 الحصاد والقسمة</h2>${harvestForm(ss)}${harvestTable(hv)}</div>
+ <div class="card"><h2>📦 مخزن القطعة وحركته</h2>${stockTable(id)}${moveForm(id)}${moveTable(mv)}</div>
+ <div class="card"><h2>💰 حسابات القطعة</h2>${moneyForm(id)}${moneyTable(mo)}</div>
+ <div class="card"><h2>📝 يوميات وتذكيرات</h2>
+  <form class="f" onsubmit="event.preventDefault();const v=vals(this);v.id=uid();v.plotId='${id}';D.notes.push(v);save()">
+  <label>التاريخ<input name="date" type="date" value="${today()}"></label><label style="grid-column:span 2">الملاحظة<input name="text" required placeholder="مثال: المزارع رش مبيد / اتفقنا على… / زيارة"></label>
+  <label>تذكير في (اختياري)<input name="remind" type="date"></label><button class="btn">+ إضافة</button></form>
+  <div class="tw"><table>${nt.sort((a,b)=>b.date.localeCompare(a.date)).map(n=>`<tr><td style="width:100px">${n.date}</td><td>${esc(n.text)} ${n.remind?`<span class="tag ${n.done?"g":"w"}">تذكير ${n.remind}${n.done?" ✓":""}</span>`:""}</td><td style="width:110px"><button class="btn sm sec" onclick="edit('notes','${n.id}','text','الملاحظة:')">✎</button> ${delBtn("notes",n.id)}</td></tr>`).join("")}</table></div></div>
+ <div class="card"><h2>💡 يتزرع إيه بعد كده؟</h2>${nextAdvice(p)}</div>
+ <div class="card"><h2>📜 السجل التاريخي للقطعة</h2>${historyList({plot:id})}</div>`;}
+const skOf=id=>D.sk[id]||SK[id]||"";
+// تنظيف بسيط لأي HTML مستورد (منع السكربتات)
+const clean=h=>String(h).replace(/<script[\s\S]*?<\/script>/gi,"").replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,"").replace(/javascript:/gi,"");
+function importSK(inp){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);const m=x.sketches||x;let n=0;
+ Object.entries(m).forEach(([id,h])=>{if(typeof h==="string"&&D.plots.some(p=>p.id===id)){D.sk[id]=clean(h);n++}});
+ if(!n)throw 0;alert("تم إرفاق كروكي "+n+" قطعة ✓");save()}catch(e){alert("الملف ده مش ملف كروكي صحيح")}};r.readAsText(inp.files[0]);inp.value=""}
+function lbx(src){const l=document.getElementById("lb");l.querySelector("img").src=src;l.style.display="flex"}
+function addImages(inp,pid){[...inp.files].forEach(f=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+ const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;
+ c.getContext("2d").drawImage(im,0,0,c.width,c.height);D.images.push({id:uid(),plotId:pid,name:f.name.replace(/\.[^.]+$/,""),date:today(),data:c.toDataURL("image/jpeg",.72)});save()};im.src=r.result};r.readAsDataURL(f)})}
+
+// ================= نماذج وجداول مشتركة =================
+function seasonForm(pid){return `<details ${pid?"":"open"}><summary>+ تسجيل زراعة</summary><form class="f" onsubmit="event.preventDefault();addSeason(vals(this))">
+ ${pid?`<input type="hidden" name="plotId" value="${pid}">`:`<label>القطعة${plotSel()}</label>`}
+ <label>المحصول (اختر أو اكتب أي محصول)${free("crop","dlc"+(pid||""),allCrops())}</label>
+ <label>الصنف<input name="variety" placeholder="مثلًا: جيزة ١٧١"></label>
+ <label>المساحة (قيراط)<input name="area" type="number" step="0.01" value="${pid?D.plots.find(p=>p.id===pid).area:""}" required></label>
+ <label>تاريخ الزراعة<input name="sowDate" type="date" value="${today()}" required></label>
+ <label>مدة المحصول بالأيام (اختياري)<input name="days" type="number" placeholder="تلقائي"></label>
+ <label>حصاد متوقع (اختياري)<input name="expected" type="date"></label>
+ <label>المزارع في الموسم ده${free("farmer","dlf"+(pid||""),[...used("seasons","farmer"),...D.plots.map(p=>p.farmer),D.settings.farmer].filter(Boolean),pid?(D.plots.find(p=>p.id===pid).farmer||lastFarmer(pid)||D.settings.farmer):D.settings.farmer)}</label>
+ <label>نصيبنا %<input name="share" type="number" value="${D.settings.split}"></label>
+ <label>ملاحظات<input name="note"></label><button class="btn">+ تسجيل</button></form>
+ <p class="mut">بعد التسجيل هيظهر <b>برنامج الموسم</b>: مواعيد الري والتسميد والمتابعة والحصاد المتوقعة بالتاريخ.</p></details>`}
+const lastFarmer=pid=>(D.seasons.filter(s=>s.plotId===pid&&s.farmer).sort((a,b)=>b.sowDate.localeCompare(a.sowDate))[0]||{}).farmer;
+function addSeason(v){if(!v.crop)return alert("اكتب اسم المحصول");v.id=uid();v.area=+v.area;v.share=+v.share||D.settings.split;v.status="قائم";["expected","days"].forEach(k=>{if(!v[k])delete v[k]});
+ if(!CROPS[v.crop]&&!D.crops[v.crop]){const d=+prompt(`«${v.crop}» محصول جديد. مدته في الأرض كام يوم تقريبًا؟`,v.days||120)||120;const u=prompt("وحدة إنتاجه؟ (أردب، طن، كيلو…)","طن")||"وحدة";D.crops[v.crop]={sow:[+v.sowDate.slice(5,7)],days:d,unit:u,yld:"",tip:"محصول مضاف يدويًا",after:[]}}
+ D.seasons.push(v);save();if(aiKey()&&confirm("تحب الذكاء الصناعي يعمل برنامج ونصائح تفصيلية للموسم ده؟")){const b=document.createElement('button');seasonAI(v.id,b)}}
+function seasonSummary(s){const hv=D.harvests.filter(h=>h.seasonId===s.id),main=hv.filter(h=>!h.product||h.product==="الحبوب");
+ const tot=main.reduce((a,h)=>a+h.qty,0),ours=main.reduce((a,h)=>a+h.qty*h.share/100,0),u=(main[0]||{}).unit||crop(s.crop).unit;
+ const end=s.status==="انتهى"?addDays(expected(s),120):"9999";
+ const sold=D.moves.filter(m=>m.dir==="out"&&m.type==="بيع"&&m.crop===s.crop&&(!m.plotId||m.plotId===s.plotId)&&m.date>=s.sowDate&&m.date<=end);
+ const sq=sold.reduce((a,m)=>a+ +m.qty,0),sv=sold.reduce((a,m)=>a+m.qty*m.price,0);
+ return {hv,tot,ours,u,sq,sv,avg:sq?sv/sq:0,per:tot&&s.area?tot/s.area*24:0};}
+function seasonTable(list){if(!list.length)return '<p class="mut">لا توجد زراعات.</p>';
+ return list.map(s=>{const n=daysTo(expected(s)),S=seasonSummary(s),done=s.status==="انتهى";
+ const steps=program(s).map(p=>{const k=daysTo(p.date);return `<div class="step ${k<0?"past":k<=7?"now":""}"><span class="d">${p.date}${k>=0&&k<=7?"<br><b>بعد "+k+" يوم</b>":""}</span><span>${p.icon} ${esc(p.text)}</span></div>`}).join("");
+ return `<div class="season ${done?"done":""}"><div class="row" style="justify-content:space-between"><h3>${esc(s.crop)} ${s.variety?`<span class="mut">(${esc(s.variety)})</span>`:""}</h3>
+ <select style="width:auto" onchange="D.seasons.find(x=>x.id==='${s.id}').status=this.value;save()">${["قائم","يُحصد","انتهى"].map(o=>`<option ${o===s.status?"selected":""}>${o}</option>`).join("")}</select></div>
+ <div class="chips"><span class="tag g">📍 ${esc(plotName(s.plotId))}</span><span class="tag g">${fmt(s.area)} ط</span><span class="tag g">👨‍🌾 ${esc(s.farmer||"—")}</span><span class="tag g">نصيبنا ${s.share||D.settings.split}%</span>
+ <span class="tag g">🌱 ${s.sowDate}</span><span class="tag ${done?"g":n<0?"b":n<=21?"w":""}">🌾 ${expected(s)}${done?"":n<0?" (فات "+(-n)+" يوم)":" (بعد "+n+" يوم)"}</span></div>
+ ${S.tot?`<div class="chips"><span class="tag">الإنتاج ${fmt(S.tot)} ${esc(S.u)} (${fmt(S.per)}/فدان)</span><span class="tag">نصيبنا ${fmt(S.ours)}</span><span class="tag">بعنا ${fmt(S.sq)} بـ ${fmt(S.sv)} ج${S.avg?" (متوسط "+fmt(S.avg)+")":""}</span></div>`:""}
+ ${s.note?`<div class="mut">${esc(s.note)}</div>`:""}
+ <details ${done?"":"open"}><summary>📅 برنامج الموسم والمواعيد المتوقعة</summary>${steps}${crop(s.crop).tip?`<p class="mut">💡 ${esc(crop(s.crop).tip)}</p>`:""}</details>
+ ${s.ai?`<details><summary>🤖 نصائح الذكاء الصناعي (${s.aiDate})</summary><div class="ai">${md(s.ai)}</div></details>`:""}
+ <div class="row" style="margin-top:6px"><button class="btn sm ai2" onclick="seasonAI('${s.id}',this)">🤖 ${s.ai?"تحديث النصائح":"نصائح الذكاء الصناعي"}</button><button class="btn sm sec" onclick="edit('seasons','${s.id}','farmer','اسم المزارع:')">✎ المزارع</button><button class="btn sm sec" onclick="edit('seasons','${s.id}','sowDate','تاريخ الزراعة (YYYY-MM-DD):')">✎ تاريخ الزراعة</button><button class="btn sm sec" onclick="edit('seasons','${s.id}','expected','تاريخ الحصاد المتوقع (YYYY-MM-DD):')">✎ الحصاد</button><button class="btn sm sec" onclick="edit('seasons','${s.id}','note','ملاحظات:')">✎ ملاحظة</button>${delBtn("seasons",s.id)}</div></div>`}).join("")}
+function harvestForm(ss){if(!ss.length)return '<p class="mut">سجّل زراعة الأول.</p>';
+ return `<p class="mut">سجّل <b>الإجمالي</b> اللي طلع، والبرنامج يحسب نصيبنا ونصيب المزارع. الحصاد على دفعات (حشات برسيم، جني قطن) يتسجل كل دفعة لوحدها. وتقدر تسجّل نواتج تانية زي التبن والقش والحطب.</p>
+ <details><summary>+ تسجيل حصاد / قسمة</summary><form class="f" onsubmit="event.preventDefault();const v=vals(this);v.id=uid();v.qty=+v.qty;v.share=+v.share||(D.seasons.find(x=>x.id===v.seasonId).share||D.settings.split);D.harvests.push(v);save()">
+ <label>الزراعة<select name="seasonId">${ss.map(s=>`<option value="${s.id}">${esc(plotName(s.plotId))} — ${esc(s.crop)} (${s.sowDate})</option>`).join("")}</select></label>
+ <label>الناتج (اختياري)${free("product","dlp",["الحبوب","تبن","قش","حطب","حشة"],"","المحصول نفسه")}</label>
+ <label>التاريخ<input name="date" type="date" value="${today()}"></label>
+ <label>الإجمالي<input name="qty" type="number" step="0.01" required></label>
+ <label>الوحدة${free("unit","dlu",units(),crop(ss[0].crop).unit)}</label>
+ <label>نصيبنا % (فاضي = نسبة الموسم)<input name="share" type="number"></label>
+ <label>ملاحظات (مين حضر، الميزان…)<input name="note"></label><button class="btn">+ تسجيل</button></form></details>`}
+function harvestTable(list){if(!list.length)return "";
+ return `<div class="tw"><table><tr><th>التاريخ</th><th>القطعة / المحصول</th><th>الإجمالي</th><th>نصيبنا</th><th>نصيب المزارع</th><th>ملاحظات</th><th></th></tr>
+ ${list.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(h=>{const s=D.seasons.find(x=>x.id===h.seasonId)||{},a=h.qty*h.share/100;
+ return `<tr><td>${h.date}</td><td>${esc(plotName(s.plotId))} — ${esc(s.crop||"؟")}${h.product?` <span class="tag g">${esc(h.product)}</span>`:""}</td><td>${fmt(h.qty)} ${esc(h.unit)}</td><td><b>${fmt(a)}</b></td><td>${fmt(h.qty-a)}</td><td>${esc(h.note)}</td><td>${delBtn("harvests",h.id)}</td></tr>`}).join("")}</table></div>`}
+function stockTable(pid){const s=stock(pid);
+ return s.length?`<div class="tw"><table><tr><th>المحصول</th><th>من الحصاد</th><th>شراء/إضافة</th><th>خرج</th><th>المتبقي</th><th>المبيع (ج)</th></tr>${s.map(r=>{const left=r.in+r.bought-r.out;return `<tr><td>${esc(r.crop)}</td><td>${fmt(r.in)} ${esc(r.unit)}</td><td>${fmt(r.bought)}</td><td>${fmt(r.out)}</td><td><b>${fmt(left)}</b> ${left<0?'<span class="tag b">سالب!</span>':""}</td><td>${fmt(r.value)}</td></tr>`}).join("")}</table></div>`:'<p class="mut">المخزن فاضي.</p>';}
+function moveForm(pid){return `<details><summary>+ تسجيل بيع / شراء / حركة مخزن</summary><form class="f" onsubmit="event.preventDefault();addMove(vals(this))">
+ <label>الاتجاه<select name="dir"><option value="out">خارج من المخزن (بيع، استهلاك…)</option><option value="in">داخل للمخزن (شراء، إضافة…)</option></select></label>
+ <label>النوع${free("type","dlt"+(pid||""),[...DEF.moveOut,...DEF.moveIn,...used("moves","type")],"بيع")}</label>
+ <label>الصنف / المحصول${free("crop","dlm"+(pid||""),allCrops())}</label>
+ <label>الكمية<input name="qty" type="number" step="0.01" required></label>
+ <label>الوحدة${free("unit","dlu2"+(pid||""),units(),"أردب")}</label>
+ <label>سعر الوحدة (ج)<input name="price" type="number" step="0.01"></label>
+ <label>التاريخ<input name="date" type="date" value="${today()}"></label>
+ ${pid?`<input type="hidden" name="plotId" value="${pid}">`:`<label>القطعة${plotSel("",1)}</label>`}
+ <label>الطرف (مشتري/بائع)${free("who","dlw",used("moves","who"))}</label>
+ <label>ملاحظات<input name="note"></label><button class="btn">+ تسجيل</button></form></details>`}
+function addMove(v){if(!v.crop)return alert("اكتب الصنف");v.id=uid();v.qty=+v.qty;v.price=+v.price||0;if(DEF.moveIn.includes(v.type))v.dir="in";D.moves.push(v);save()}
+function moveTable(list){if(!list.length)return "";
+ return `<div class="tw"><table><tr><th>التاريخ</th><th>النوع</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>الطرف</th><th>القطعة</th><th></th></tr>
+ ${list.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(v=>`<tr><td>${v.date}</td><td><span class="tag ${v.dir==="in"?"w":""}">${v.dir==="in"?"⬅":"➡"} ${esc(v.type)}</span></td><td>${esc(v.crop)}</td><td>${fmt(v.qty)} ${esc(v.unit)}</td><td>${v.price?fmt(v.price):"—"}</td><td>${v.price?fmt(v.qty*v.price)+" ج":"—"}</td><td>${esc(v.who)}${v.note?`<div class="mut">${esc(v.note)}</div>`:""}</td><td>${esc(v.plotId?plotName(v.plotId):"—")}</td><td><button class="btn sm sec" onclick="edit('moves','${v.id}','price','سعر الوحدة:')">✎</button> ${delBtn("moves",v.id)}</td></tr>`).join("")}</table></div>`}
+function moneyForm(pid){return `<details><summary>+ تسجيل دخل أو مصروف</summary><form class="f" onsubmit="event.preventDefault();const v=vals(this);v.id=uid();v.amount=+v.amount;D.money.push(v);save()">
+ <label>النوع<select name="dir"><option>مصروف</option><option>دخل</option></select></label>
+ <label>البند (اختر أو اكتب)${free("kind","dlk"+(pid||""),[...DEF.moneyOut,...DEF.moneyIn,...used("money","kind")])}</label>
+ ${pid?`<input type="hidden" name="plotId" value="${pid}">`:`<label>القطعة${plotSel("",1)}</label>`}
+ <label>المبلغ (ج)<input name="amount" type="number" step="0.01" required></label>
+ <label>التاريخ<input name="date" type="date" value="${today()}"></label>
+ <label>الطرف / بيان<input name="note"></label><button class="btn">+ تسجيل</button></form></details>`}
+function moneyTable(list){if(!list.length)return "";
+ return `<div class="tw"><table><tr><th>التاريخ</th><th>النوع</th><th>البند</th><th>القطعة</th><th>المبلغ</th><th>بيان</th><th></th></tr>
+ ${list.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<tr><td>${e.date}</td><td><span class="tag ${e.dir==="دخل"?"":"w"}">${e.dir||"مصروف"}</span></td><td>${esc(e.kind)}</td><td>${esc(e.plotId?plotName(e.plotId):"الكل")}</td><td>${fmt(e.amount)} ج</td><td>${esc(e.note)}</td><td><button class="btn sm sec" onclick="edit('money','${e.id}','amount','المبلغ:')">✎</button> ${delBtn("money",e.id)}</td></tr>`).join("")}</table></div>`}
+function nextAdvice(p){const m=new Date().getMonth()+1,last=D.seasons.filter(s=>s.plotId===p.id).sort((a,b)=>b.sowDate.localeCompare(a.sowDate))[0];
+ if(!last)return `<p>اللي ميعاده مناسب في ${MONTHS[m-1]}: ${Object.entries(CROPS).filter(([c,v])=>v.sow.includes(m)).map(([c])=>`<span class="tag">${c}</span>`).join(" ")||"—"}</p>`;
+ const e=expected(last),em=+e.slice(5,7),c=crop(last.crop);
+ const nx=(c.after||[]).map(x=>{const ok=(crop(x).sow||[]).some(s=>s===em||s===em%12+1);return `<span class="tag ${ok?"":"g"}">${x}${ok?" ✓":""}</span>`}).join(" ");
+ return `<p>آخر زراعة: <b>${esc(last.crop)}</b>، الحصاد حوالي <b>${e}</b>.</p><p>المقترح بعده: ${nx||"—"} <span class="mut">(✓ = ميعاده مناسب بعد الحصاد)</span></p>${c.tip?`<p class="mut">${esc(c.tip)}</p>`:""}`}
+
+// ================= صفحات عامة =================
+P.harvest=()=>{const all=D.seasons;return `<div class="card"><h2>الحصاد والقسمة — كل القطع</h2>${harvestForm(all)}${harvestTable(D.harvests)}${yieldCheck()}</div>
+ <div class="card"><h2>كل الزراعات</h2>${seasonForm()}${seasonTable([...all].sort((a,b)=>b.sowDate.localeCompare(a.sowDate)))}</div>`};
+function yieldCheck(){const rows=D.seasons.map(s=>{const t=D.harvests.filter(h=>h.seasonId===s.id&&(!h.product||h.product==="الحبوب")).reduce((a,h)=>a+h.qty,0);if(!t||!s.area)return"";
+ return `<tr><td>${esc(plotName(s.plotId))} — ${esc(s.crop)} (${s.sowDate.slice(0,4)})</td><td>${fmt(t/s.area*24)} ${esc(crop(s.crop).unit)}/فدان</td><td class="mut">${esc(crop(s.crop).yld)}</td></tr>`}).join("");
+ return rows?`<h2 style="margin-top:14px">مقارنة الإنتاجية بالمتوسط</h2><div class="tw"><table><tr><th>الزراعة</th><th>إنتاج الفدان</th><th>المعتاد في البحيرة</th></tr>${rows}</table></div>`:""}
+
+// ================= الذكاء الصناعي (Google Gemini — مفتاح مجاني) =================
+const AIKEY="farmApp.aikey";
+const aiKey=()=>localStorage.getItem(AIKEY)||"";
+function md(t){return esc(t).replace(/^### ?(.*)$/gm,"<h4>$1</h4>").replace(/^## ?(.*)$/gm,"<h4>$1</h4>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^\s*[-*] (.*)$/gm,"• $1").replace(/\n/g,"<br>")}
+function farmContext(){const m=MONTHS[new Date().getMonth()];
+ return `السياق: أنت مهندس زراعي خبير في محافظة البحيرة بمصر، تنصح مالك أرض يؤجرها بنظام المزارعة (المزارع يتحمل مصاريف الزراعة والناتج مناصفة غالبًا). اكتب بالعامية المصرية البسيطة، منظم بعناوين ونقاط، عملي ومحدد بتواريخ وكميات تقريبية، وقل عندما تكون المعلومة تقريبية أو تحتاج تأكيد من الإرشاد الزراعي. تاريخ اليوم ${today()} (شهر ${m}).
+القطع: ${D.plots.map(p=>`${p.name} (${p.area} قيراط)`).join("، ")}.
+الزراعات القائمة: ${D.seasons.filter(s=>s.status!=="انتهى").map(s=>`${s.crop}${s.variety?" صنف "+s.variety:""} في ${plotName(s.plotId)} على ${s.area} قيراط، زُرع ${s.sowDate}، الحصاد المتوقع ${expected(s)}`).join("؛ ")||"لا يوجد"}.
+آخر المواسم: ${D.seasons.filter(s=>s.status==="انتهى").slice(-6).map(s=>{const S=seasonSummary(s);return `${s.crop} في ${plotName(s.plotId)} ${s.sowDate.slice(0,7)}${S.per?" إنتاج "+fmt(S.per)+" "+S.u+"/فدان":""}`}).join("؛ ")||"لا يوجد"}.`}
+async function askAI(prompt,history){const k=aiKey();if(!k){go("ai");throw new Error("حط مفتاح Gemini الأول من صفحة المساعد")}
+ const contents=[...(history||[]).map(h=>({role:h.role==="user"?"user":"model",parts:[{text:h.text}]})),{role:"user",parts:[{text:prompt}]}];
+ const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+(localStorage.getItem(AIKEY+".model")||"gemini-2.5-flash")+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},
+  body:JSON.stringify({systemInstruction:{parts:[{text:farmContext()}]},contents})});
+ const j=await r.json();if(!r.ok)throw new Error(j.error?.message||("خطأ "+r.status));
+ return j.candidates?.[0]?.content?.parts?.map(p=>p.text).join("")||"(مافيش رد)";}
+async function seasonAI(id,btn){const s=D.seasons.find(x=>x.id===id);btn.disabled=true;btn.textContent="⏳ بيفكر…";
+ try{s.ai=await askAI(`عايز برنامج ونصايح تفصيلية لموسم ${s.crop}${s.variety?" صنف "+s.variety:""} في ${plotName(s.plotId)} على ${s.area} قيراط، تاريخ الزراعة ${s.sowDate}${s.note?"، ملاحظات: "+s.note:""}. قسّم الرد:
+١) جدول مواعيد بالتاريخ الفعلي (ري، تسميد بالكميات للفدان، مقاومة حشائش، رش وقائي) لحد الحصاد.
+٢) أهم الآفات والأمراض في البحيرة للمحصول ده في الفترة دي وعلاماتها وإزاي تتعامل.
+٣) ميعاد الحصاد المتوقع وعلامات النضج، والإنتاج المتوقع للفدان.
+٤) نصايح للمالك: يتابع إيه مع المزارع، وإزاي يحضر القسمة، والبيع أو التخزين أحسن امتى.
+٥) يتزرع إيه بعده ومواعيده.`);s.aiDate=today();save()}catch(e){alert(e.message);btn.disabled=false;btn.textContent="🤖 نصائح الذكاء الصناعي"}}
+let CHAT=JSON.parse(localStorage.getItem("farmApp.chat")||"[]");
+async function sendChat(f){const q=f.q.value.trim();if(!q)return;f.q.value="";CHAT.push({role:"user",text:q});render();
+ try{const a=await askAI(q,CHAT.slice(-11,-1));CHAT.push({role:"model",text:a})}catch(e){CHAT.push({role:"model",text:"⚠ "+e.message})}
+ localStorage.setItem("farmApp.chat",JSON.stringify(CHAT.slice(-40)));render();document.getElementById("chatEnd")?.scrollIntoView()}
+P.ai=()=>{const k=aiKey(),QUICK=["إيه أنسب محصول أزرعه في كل قطعة الموسم الجاي؟","اكتبلي اتفاق مزارعة بسيط بيني وبين المزارع","إزاي أعرف إن المزارع بيدّيني نصيبي صح في القسمة؟","أخزن القمح ولا أبيعه وقت الحصاد؟","إيه الأوراق اللي لازم أحتفظ بيها لكل أرض؟"];
+ return `<div class="card"><h2>🤖 المساعد الزراعي</h2>
+ ${k?"":`<div class="alert i"><b>تفعيل مجاني (مرة واحدة، ٢ دقيقة):</b><br>١. افتح <b>aistudio.google.com/apikey</b> وادخل بحساب جوجل.<br>٢. اضغط <b>Create API key</b> وانسخ المفتاح.<br>٣. الصقه هنا واضغط حفظ.<br><span class="mut">المفتاح بيتحفظ على الجهاز ده بس. الخطة المجانية كفاية جدًا للاستخدام ده.</span></div>`}
+ <form class="f" onsubmit="event.preventDefault();localStorage.setItem(AIKEY,this.k.value.trim());render()"><label>مفتاح Gemini<input name="k" type="password" value="${esc(k)}" placeholder="AIza..."></label><button class="btn ${k?"sec":""}">${k?"تحديث المفتاح":"حفظ"}</button></form>
+ <p class="mut">🔒 اللي بيتبعت لجوجل: أسماء القطع ومساحاتها والمحاصيل والتواريخ وسؤالك بس. الكروكي والحدود والفلوس والصور مش بتتبعت.</p></div>
+ <div class="card chat">${CHAT.map(c=>c.role==="user"?`<div class="u">🧑 ${esc(c.text)}</div>`:`<div class="ai">${md(c.text)}</div>`).join("")||'<p class="mut">اسأل أي سؤال عن الزراعة أو الأرض أو المزارعة.</p>'}<span id="chatEnd"></span>
+ <div class="chips">${QUICK.map(q=>`<button class="btn sm sec" onclick="const f=document.getElementById('cf');f.q.value=this.textContent;sendChat(f)">${q}</button>`).join("")}</div>
+ <form id="cf" class="f" style="grid-template-columns:1fr auto" onsubmit="event.preventDefault();sendChat(this)"><input name="q" placeholder="اكتب سؤالك… مثلًا: زرعت قمح في ليبيار يوم ١٥ نوفمبر، أعمل إيه؟"><button class="btn ai2">إرسال</button></form>
+ ${CHAT.length?`<button class="btn sm del" onclick="CHAT=[];localStorage.removeItem('farmApp.chat');render()">مسح المحادثة</button>`:""}</div>`};
+function historyItems(){const it=[];
+ D.seasons.forEach(s=>it.push({date:s.sowDate,plot:s.plotId,k:"زراعة",ic:"🌱",t:`زراعة ${s.crop}${s.variety?" ("+s.variety+")":""} — ${fmt(s.area)} ط${s.farmer?" — المزارع: "+s.farmer:""}`}));
+ D.harvests.forEach(h=>{const s=D.seasons.find(x=>x.id===h.seasonId)||{};it.push({date:h.date,plot:s.plotId,k:"حصاد",ic:"🌾",t:`حصاد ${s.crop||""}${h.product?" — "+h.product:""}: ${fmt(h.qty)} ${h.unit} — نصيبنا ${fmt(h.qty*h.share/100)}`})});
+ D.moves.forEach(m=>it.push({date:m.date,plot:m.plotId,k:m.type==="بيع"?"بيع":m.dir==="in"?"شراء":"مخزن",ic:m.type==="بيع"?"💵":m.dir==="in"?"🛒":"📦",t:`${m.type}: ${m.crop} ${fmt(m.qty)} ${m.unit}${m.price?" × "+fmt(m.price)+" = "+fmt(m.qty*m.price)+" ج":""}${m.who?" — "+m.who:""}`,amt:m.price?m.qty*m.price*(m.dir==="in"?-1:1):0}));
+ D.money.forEach(e=>it.push({date:e.date,plot:e.plotId,k:e.dir==="دخل"?"دخل":"مصروف",ic:e.dir==="دخل"?"💰":"🧾",t:`${e.kind}${e.note?" — "+e.note:""}: ${fmt(e.amount)} ج`,amt:e.dir==="دخل"?+e.amount:-e.amount}));
+ D.notes.forEach(n=>it.push({date:n.date,plot:n.plotId,k:"ملاحظة",ic:"📝",t:n.text}));
+ return it.sort((a,b)=>b.date.localeCompare(a.date));}
+let HF={plot:"",year:"",k:""};
+function historyList(f){const L=historyItems().filter(x=>(!f.plot||x.plot===f.plot)&&(!f.year||x.date.startsWith(f.year))&&(!f.k||x.k===f.k));
+ if(!L.length)return '<p class="mut">لا يوجد سجل بعد.</p>';
+ const sum=L.reduce((a,x)=>a+(x.amt||0),0);
+ return `<p class="mut">${L.length} حدث — صافي الفلوس فيها: <b>${fmt(sum)} ج</b></p>`+L.map(x=>`<div class="hist"><span class="ic">${x.ic}</span><div><div>${esc(x.t)}</div><div class="d">${x.date} · ${esc(plotName(x.plot))} · ${x.k}</div></div></div>`).join("");}
+P.history=()=>{const years=[...new Set(historyItems().map(x=>x.date.slice(0,4)))];
+ const seasonsDone=D.seasons.slice().sort((a,b)=>b.sowDate.localeCompare(a.sowDate)).map(s=>{const S=seasonSummary(s);return `<tr><td>${s.sowDate.slice(0,7)}</td><td>${esc(plotName(s.plotId))}</td><td>${esc(s.crop)}</td><td>${esc(s.farmer||"—")}</td><td>${S.tot?fmt(S.tot)+" "+esc(S.u):"—"}</td><td>${S.per?fmt(S.per):"—"}</td><td>${S.ours?fmt(S.ours):"—"}</td><td>${S.sv?fmt(S.sv)+" ج":"—"}</td></tr>`}).join("");
+ return `<div class="card"><h2>📜 ملخص كل المواسم</h2>${seasonsDone?`<div class="tw"><table><tr><th>الموسم</th><th>القطعة</th><th>المحصول</th><th>المزارع</th><th>الإنتاج</th><th>للفدان</th><th>نصيبنا</th><th>قيمة البيع</th></tr>${seasonsDone}</table></div>`:'<p class="mut">لا توجد مواسم.</p>'}</div>
+ <div class="card"><h2>🗓 كل الأحداث</h2><div class="f" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-bottom:8px">
+ <select onchange="HF.plot=this.value;render()"><option value="">كل القطع</option>${D.plots.map(p=>`<option value="${p.id}" ${HF.plot===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select>
+ <select onchange="HF.year=this.value;render()"><option value="">كل السنين</option>${years.map(y=>`<option ${HF.year===y?"selected":""}>${y}</option>`).join("")}</select>
+ <select onchange="HF.k=this.value;render()"><option value="">كل الأنواع</option>${["زراعة","حصاد","بيع","شراء","مخزن","دخل","مصروف","ملاحظة"].map(k=>`<option ${HF.k===k?"selected":""}>${k}</option>`).join("")}</select></div>
+ ${historyList(HF)}</div>`};
+P.store=()=>`<div class="card"><h2>المخزن (نصيبنا + المشتريات)</h2>${stockTable()}</div>
+ <div class="card"><h2>بيع / شراء / حركة</h2>${moveForm()}${moveTable(D.moves)}
+ <p class="mut">💡 زكاة الزروع: ١٠٪ لو الري بدون تكلفة، و٥٪ لو بتكلفة. بتطلع من نصيبنا لو وصل النصاب (حوالي ٦٥٣ كجم حبوب).</p></div>`;
+P.money=()=>{const y=today().slice(0,4),T=totals(y);
+ const byPlot=D.plots.map(p=>{const t=totals(y,p.id);return `<tr><td>${esc(p.name)}</td><td>${fmt(t.sales+t.inc)}</td><td>${fmt(t.buys+t.out)}</td><td><b>${fmt(t.net)}</b></td></tr>`}).join("");
+ return `<div class="grid"><div class="kpi"><b>${fmt(T.sales)} ج</b><span>مبيعات ${y}</span></div><div class="kpi"><b>${fmt(T.inc)} ج</b><span>دخل آخر</span></div>
+ <div class="kpi"><b>${fmt(T.buys)} ج</b><span>مشتريات</span></div><div class="kpi"><b>${fmt(T.out)} ج</b><span>مصروفات</span></div><div class="kpi ${T.net<0?"neg":""}"><b>${fmt(T.net)} ج</b><span>الصافي</span></div></div>
+ <div class="card"><h2>حسب القطعة (${y})</h2><div class="tw"><table><tr><th>القطعة</th><th>إيرادات</th><th>مدفوعات</th><th>الصافي</th></tr>${byPlot}</table></div></div>
+ <div class="card"><h2>دخل ومصروفات</h2><p class="mut">في المزارعة المزارع بيتحمل مصاريف الزراعة. هنا تسجّل اللي علينا أو لينا إحنا. البند تقدر تختاره أو تكتبه بنفسك.</p>${moneyForm()}${moneyTable(D.money)}</div>`};
+P.advice=()=>{const m=new Date().getMonth()+1;
+ return `<div class="card"><h2>بعد الحصاد — لكل قطعة</h2>${D.plots.map(p=>`<h3 style="margin:8px 0 2px">${esc(p.name)}</h3>${nextAdvice(p)}`).join("")}
+ <p class="mut">التعاقب الجيد: بقولي (برسيم أو فول) بعد محصول مُجهِد (قمح، ذرة، أرز). ده بيحافظ على خصوبة الأرض.</p></div>
+ <div class="card"><h2>تقويم الزراعة في البحيرة</h2><div class="tw"><table><tr><th>الشهر</th><th>يتزرع</th><th>يتحصد غالبًا</th></tr>
+ ${MONTHS.map((n,i)=>{const mm=i+1,all={...CROPS,...D.crops};const sow=Object.entries(all).filter(([c,v])=>v.sow.includes(mm)).map(([c])=>c);
+ const har=Object.entries(all).filter(([c,v])=>v.sow.some(s=>((s-1+Math.round(v.days/30))%12)+1===mm)).map(([c])=>c);
+ return `<tr style="${mm===m?"background:var(--acc2)":""}"><td><b>${n}</b></td><td>${sow.join("، ")||"—"}</td><td>${har.join("، ")||"—"}</td></tr>`}).join("")}</table></div></div>
+ <div class="card"><h2>بطاقات المحاصيل</h2><div class="tw"><table><tr><th>المحصول</th><th>الزراعة</th><th>المدة</th><th>متوسط الفدان</th><th>نصيحة</th></tr>
+ ${Object.entries({...CROPS,...D.crops}).map(([c,v])=>`<tr><td><b>${esc(c)}</b></td><td>${v.sow.map(x=>MONTHS[x-1]).join("، ")}</td><td>~${v.days} يوم</td><td>${esc(v.yld)}</td><td class="mut">${esc(v.tip)}</td></tr>`).join("")}</table></div>
+ <p class="mut">أرقام تقريبية؛ القرار مع المزارع والإرشاد الزراعي وحسب الصنف والأسعار.</p></div>
+ <div class="card"><h2>نقط مهمة للمالك</h2><ul><li>احضر القسمة أو ابعت حد يمثلك وسجّل الوزن في نفس اليوم.</li><li>اكتب اتفاق المزارعة: النسبة، مين يتحمل إيه، المدة، والتبن والقش والحطب لمين.</li>
+ <li>الأرز: اتأكد إنه مسموح في الزمام. حرق القش ممنوع والغرامة على الحائز.</li><li>البناء برّه الحيز العمراني مخالفة والمخالفة على الأرض.</li><li>خد نسخة احتياطية كل شهر.</li></ul></div>`};
+P.settings=()=>`<div class="card"><h2>عام</h2><form class="f" onsubmit="event.preventDefault();Object.assign(D.settings,vals(this));D.settings.split=+D.settings.split;save()">
+ <label>اسم المزارع<input name="farmer" value="${esc(D.settings.farmer)}"></label><label>نصيبنا الافتراضي %<input name="split" type="number" value="${D.settings.split}"></label><button class="btn">حفظ</button></form></div>
+ <div class="card"><h2>القطع</h2><form class="f" onsubmit="event.preventDefault();const v=vals(this);v.id=uid();v.area=+v.area;D.plots.push(v);save()">
+ <label>اسم قطعة جديدة<input name="name" required></label><label>المساحة (قيراط)<input name="area" type="number" step="0.01" required></label><label>ملاحظات<input name="note"></label><button class="btn">+ إضافة</button></form>
+ <div class="tw"><table>${D.plots.map(p=>`<tr><td>${esc(p.name)}</td><td>${fmt(p.area)} ط</td><td><button class="btn sm sec" onclick="go('plot:${p.id}')">فتح</button> ${delBtn("plots",p.id)}</td></tr>`).join("")}</table></div></div>
+ <div class="card"><h2>محاصيل مضافة يدويًا</h2><form class="f" onsubmit="event.preventDefault();const v=vals(this);D.crops[v.name]={sow:v.sow.split(/[,،\s]+/).map(Number).filter(x=>x>=1&&x<=12),days:+v.days||120,unit:v.unit||'وحدة',yld:v.yld,tip:v.tip,after:v.after?v.after.split(/[،,]/).map(s=>s.trim()):[]};save()">
+ <label>الاسم<input name="name" required></label><label>شهور الزراعة (أرقام: 5، 6)<input name="sow"></label><label>المدة بالأيام<input name="days" type="number"></label>
+ <label>الوحدة${free("unit","dlcu",units())}</label><label>متوسط الفدان<input name="yld"></label><label>يتزرع بعده (بفواصل)<input name="after"></label><label style="grid-column:span 2">نصيحة<input name="tip"></label><button class="btn">+ حفظ</button></form>
+ <div class="tw"><table>${Object.entries(D.crops).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${v.days} يوم</td><td>${esc(v.unit)}</td><td><button class="btn del sm" onclick="if(confirm('حذف؟')){delete D.crops['${esc(c)}'];save()}">حذف</button></td></tr>`).join("")}</table></div></div>
+ <div class="card"><h2>🗺 الكروكي والحدود</h2><p class="mut">لو التطبيق متفتح من رابط النت (زي الآيفون)، الكروكي وجداول الحدود مش جواه علشان الخصوصية. ارفق ملف <b>كروكي_وحدود.json</b> من الجهاز مرة واحدة، وهيتحفظ هنا وفي النسخة الاحتياطية.</p>
+ <div class="row"><label class="btn">📎 إرفاق ملف الكروكي<input type="file" accept=".json,application/json" hidden onchange="importSK(this)"></label>
+ ${Object.keys(D.sk).length?`<span class="tag">مرفق لـ ${Object.keys(D.sk).length} قطعة</span><button class="btn sm del" onclick="if(confirm('إزالة الكروكي المرفق من الجهاز ده؟')){D.sk={};save()}">إزالة</button>`:""}</div></div>
+ <div class="card"><h2>البيانات</h2><p class="mut">كل البيانات والصور محفوظة في المتصفح ده على جهازك بس. الحجم الحالي ≈ ${fmt(JSON.stringify(D).length/1048576)} ميجا من حوالي ٥ ميجا متاحة. خد نسخة احتياطية بانتظام.</p></div>`;
+
+function exportData(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));a.download="مزرعة_نسخة_"+today()+".json";a.click()}
+function importData(inp){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.plots)throw 0;if(confirm("استبدال كل البيانات الحالية بالنسخة دي؟")){localStorage.setItem(KEY,r.result);location.reload()}}catch(e){alert("الملف ده مش نسخة صحيحة")}};r.readAsText(inp.files[0])}
+render();
+</script>
+</body>
+</html>
