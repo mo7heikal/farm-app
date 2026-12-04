@@ -366,7 +366,11 @@ async function pickModel_unused(k){const r=await fetch("https://generativelangua
  const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/",""));
  const pick=ok.find(n=>n==="gemini-flash-latest")||ok.filter(n=>/^gemini-[\d.]+-flash$/.test(n)).sort().pop()||ok.find(n=>/flash/.test(n)&&!/image|tts|live|lite/.test(n))||ok[0];
  if(!pick)throw new Error("مش لاقي موديل متاح للمفتاح ده");localStorage.setItem(AIKEY+".model",pick);return pick}
-async function callModel(k,model,body){const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body});
+let AISTAT="";const aiStatus=t=>{AISTAT=t;const e=document.getElementById("aistat");if(e)e.textContent=t};
+async function callModel(k,model,body){const ac=typeof AbortController!=="undefined"?new AbortController():null;const to=ac&&setTimeout(()=>ac.abort(),30000);let r;
+ try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body,signal:ac?.signal})}
+ catch(e){clearTimeout(to);return {r:{ok:false,status:e.name==="AbortError"?504:0},j:{},msg:e.name==="AbortError"?"timeout":"network"}}
+ clearTimeout(to);
  let j={};try{j=await r.json()}catch(e){}return {r,j,msg:j.error?.message||""}}
 async function listModels(k){const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":k}});const j=await r.json();
  return (j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/","")).filter(n=>/^gemini/.test(n)&&!/image|tts|live|audio|embed|exp|preview/.test(n));}
@@ -374,20 +378,22 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // يجرب الموديل المحفوظ، ولو مشغول يستنى ويعيد، وبعدين يجرب موديلات تانية متاحة
 async function askAI(prompt,history){const k=aiKey();if(!k){go("ai");throw new Error("حط مفتاح Gemini الأول من صفحة المساعد")}
  const contents=[...(history||[]).map(h=>({role:h.role==="user"?"user":"model",parts:[{text:h.text}]})),{role:"user",parts:[{text:prompt}]}];
- const body=JSON.stringify({systemInstruction:{parts:[{text:farmContext()}]},contents});
+ const base={systemInstruction:{parts:[{text:farmContext()}]},contents};const fast=JSON.stringify({...base,generationConfig:{thinkingConfig:{thinkingBudget:0}}}),plain=JSON.stringify(base);const t0=Date.now();
  const first=localStorage.getItem(AIKEY+".model")||"gemini-flash-latest";let queue=[first],listed=false,last="";
- for(let i=0;i<queue.length&&i<6;i++){const m=queue[i];
-  for(let t=0;t<2;t++){const {r,j,msg}=await callModel(k,m,body);
+ for(let i=0;i<queue.length&&i<6&&Date.now()-t0<90000;i++){const m=queue[i];let body=fast;
+  for(let t=0;t<2;t++){aiStatus(`⏳ بيسأل ${m}${t?" (محاولة تانية)":""}… ${Math.round((Date.now()-t0)/1000)} ث`);let {r,j,msg}=await callModel(k,m,body);
+   if(r.status===400&&/thinking/i.test(msg)){body=plain;({r,j,msg}=await callModel(k,m,body))}
    if(r.ok){if(m!==first)localStorage.setItem(AIKEY+".model",m);return j.candidates?.[0]?.content?.parts?.map(p=>p.text).join("")||"(مافيش رد)"}
    last=msg;
    if(r.status===400&&/API key/i.test(msg)||r.status===403)throw new Error("المفتاح مش شغال (ممكن يكون اتحذف أو غلط). افتح 🤖 المساعد ودوس «تغيير المفتاح» وحط مفتاح جديد.");
-   const busy=r.status===503||r.status===429||r.status===500||/demand|overload|unavailable|try again|quota|exhausted/i.test(msg);
-   if(busy&&t===0){await sleep(2500);continue}
+   if(r.status===0)throw new Error("مفيش اتصال بالنت — اتأكد من النت وجرّب تاني.");
+   const busy=r.status===504||r.status===503||r.status===429||r.status===500||/demand|overload|unavailable|try again|quota|exhausted/i.test(msg);
+   if(busy&&t===0&&r.status!==504){await sleep(2500);continue}
    break}
   if(!listed){listed=true;try{const all=await listModels(k);const rank=n=>(/flash-latest/.test(n)?0:/flash$/.test(n)?1:/flash-lite/.test(n)?2:/flash/.test(n)?3:/pro/.test(n)?4:5);
    all.sort((a,b)=>rank(a)-rank(b)||b.localeCompare(a)).forEach(n=>{if(!queue.includes(n))queue.push(n)})}catch(e){}}}
  throw new Error("الذكاء الصناعي عند جوجل مشغول دلوقتي ومش راضي يرد. جرّب تاني بعد دقيقة أو اتنين."+(last?"\n("+last+")":""))}
-async function seasonAI(id,btn){const s=D.seasons.find(x=>x.id===id);btn.disabled=true;btn.textContent="⏳ بيفكر…";
+async function seasonAI(id,btn){const s=D.seasons.find(x=>x.id===id);btn.disabled=true;btn.textContent="⏳ بيفكر…";btn.id="aistat";
  try{s.ai=await askAI(`عايز برنامج ونصايح تفصيلية لموسم ${s.crop}${s.variety?" صنف "+s.variety:""} في ${plotName(s.plotId)} على ${s.area} قيراط، تاريخ الزراعة ${s.sowDate}${s.note?"، ملاحظات: "+s.note:""}. قسّم الرد:
 ١) جدول مواعيد بالتاريخ الفعلي (ري، تسميد بالكميات للفدان، مقاومة حشائش، رش وقائي) لحد الحصاد.
 ٢) أهم الآفات والأمراض في البحيرة للمحصول ده في الفترة دي وعلاماتها وإزاي تتعامل.
@@ -395,9 +401,10 @@ async function seasonAI(id,btn){const s=D.seasons.find(x=>x.id===id);btn.disable
 ٤) نصايح للمالك: يتابع إيه مع المزارع، وإزاي يحضر القسمة، والبيع أو التخزين أحسن امتى.
 ٥) يتزرع إيه بعده ومواعيده.`);s.aiDate=today();save()}catch(e){alert(e.message);btn.disabled=false;btn.textContent="🤖 نصائح الذكاء الصناعي"}}
 let CHAT=JSON.parse(localStorage.getItem("farmApp.chat")||"[]");
-async function sendChat(f){const q=f.q.value.trim();if(!q)return;f.q.value="";CHAT.push({role:"user",text:q});render();
+let CHAT_WAIT=false;
+async function sendChat(f){if(CHAT_WAIT)return;const q=f.q.value.trim();if(!q)return;f.q.value="";CHAT.push({role:"user",text:q});CHAT_WAIT=true;render();document.getElementById("chatEnd")?.scrollIntoView();
  try{const a=await askAI(q,CHAT.slice(-11,-1));CHAT.push({role:"model",text:a})}catch(e){CHAT.push({role:"model",text:"⚠ "+e.message})}
- localStorage.setItem("farmApp.chat",JSON.stringify(CHAT.slice(-40)));render();document.getElementById("chatEnd")?.scrollIntoView()}
+ CHAT_WAIT=false;aiStatus("");localStorage.setItem("farmApp.chat",JSON.stringify(CHAT.slice(-40)));render();document.getElementById("chatEnd")?.scrollIntoView()}
 P.ai=()=>{const k=aiKey(),QUICK=["إيه أنسب محصول أزرعه في كل قطعة الموسم الجاي؟","اكتبلي اتفاق مزارعة بسيط بيني وبين المزارع","إزاي أعرف إن المزارع بيدّيني نصيبي صح في القسمة؟","أخزن القمح ولا أبيعه وقت الحصاد؟","إيه الأوراق اللي لازم أحتفظ بيها لكل أرض؟"];
  return `<div class="card"><h2>🤖 المساعد الزراعي</h2>
  ${k?"":`<div class="alert i"><b>تفعيل مجاني (مرة واحدة، ٢ دقيقة):</b><br>١. افتح <b>aistudio.google.com/apikey</b> وادخل بحساب جوجل.<br>٢. اضغط <b>Create API key</b> وانسخ المفتاح.<br>٣. الصقه هنا واضغط حفظ.<br><span class="mut">المفتاح بيتحفظ على الجهاز ده بس. الخطة المجانية كفاية جدًا للاستخدام ده.</span></div>`}
@@ -406,7 +413,7 @@ P.ai=()=>{const k=aiKey(),QUICK=["إيه أنسب محصول أزرعه في ك�
  `<div id="keybox"><label>الصق مفتاح Gemini هنا<input id="kin" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="AIza..." dir="ltr"></label>
  <div class="row" style="margin-top:8px"><button class="btn sec" onclick="pasteKey()">📋 لصق</button><button class="btn" onclick="saveKey(document.getElementById('kin').value)">💾 حفظ المفتاح</button></div></div>`}
  <p class="mut">🔒 اللي بيتبعت لجوجل: أسماء القطع ومساحاتها والمحاصيل والتواريخ وسؤالك بس. الكروكي والحدود والفلوس والصور مش بتتبعت.</p></div>
- <div class="card chat">${CHAT.map(c=>c.role==="user"?`<div class="u">🧑 ${esc(c.text)}</div>`:`<div class="ai">${md(c.text)}</div>`).join("")||'<p class="mut">اسأل أي سؤال عن الزراعة أو الأرض أو المزارعة.</p>'}<span id="chatEnd"></span>
+ <div class="card chat">${CHAT.map(c=>c.role==="user"?`<div class="u">🧑 ${esc(c.text)}</div>`:`<div class="ai">${md(c.text)}</div>`).join("")||'<p class="mut">اسأل أي سؤال عن الزراعة أو الأرض أو المزارعة.</p>'}${CHAT_WAIT?`<div class="ai" id="aistat">${esc(AISTAT||"⏳ بيفكر…")}</div>`:""}<span id="chatEnd"></span>
  <div class="chips">${QUICK.map(q=>`<button class="btn sm sec" onclick="const f=document.getElementById('cf');f.q.value=this.textContent;sendChat(f)">${q}</button>`).join("")}</div>
  <form id="cf" class="f" style="grid-template-columns:1fr auto" onsubmit="event.preventDefault();sendChat(this)"><input name="q" placeholder="اكتب سؤالك… مثلًا: زرعت قمح في ليبيار يوم ١٥ نوفمبر، أعمل إيه؟"><button class="btn ai2">إرسال</button></form>
  ${CHAT.length?`<button class="btn sm del" onclick="CHAT=[];localStorage.removeItem('farmApp.chat');render()">مسح المحادثة</button>`:""}</div>`};
