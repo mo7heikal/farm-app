@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#3f7d3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أرض صلاح هيكل">
+<meta name="theme-color" content="#1e3822"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أرض صلاح هيكل">
 <title>أرض صلاح هيكل</title>
 <style>
 :root{--bg:#f6f4ee;--card:#fff;--ink:#2b2a26;--mut:#6d6a60;--acc:#3f7d3a;--acc2:#e9f2e6;--wr:#b5651d;--bad:#b23b3b;--line:#e2ddd0;
@@ -66,11 +66,13 @@ header{position:sticky;top:0;z-index:6;flex-wrap:nowrap;padding:calc(8px + env(s
 body.dark{--bg:#15181a;--card:#1f2427;--ink:#e6e4dd;--mut:#a3a69f;--acc:#5ea457;--acc2:#24362a;--line:#343b3f;--warn:#3a3220}
 body.dark .alert{background:#3a2c1d}body.dark .alert.i{background:var(--acc2)}body.dark .ai{background:#2a2540}body.dark .tag.g{background:#2c3236}body.dark .tag.w{background:#3a2c1d}body.dark .tag.b{background:#3d2222}
 body.dark .step.now{background:#3a2c1d}body.dark .rec svg,body.dark .imgs figure{background:#fff;border-radius:8px}body.dark .rec table th{background:#263027}body.dark header{background:#24402a}
+header,body.dark header{background:#1e3822}header h1{display:flex;align-items:center;min-width:0}.logo{height:44px;max-width:100%;object-fit:contain;object-position:right;display:block}
+@media (max-width:700px){.logo{height:38px}}
 @media print{nav,header .row,.btn,form.f,details:not([open]){display:none!important}}
 </style>
 </head>
 <body>
-<header><h1>🌾 أرض صلاح هيكل</h1>
+<header><h1><img src="logo.png" alt="أرض صلاح هيكل" class="logo"></h1>
 <button class="hb" onclick="toggleTheme()" title="وضع العرض" id="thb">🌙</button>
 <button class="hb ai3" onclick="go('ai')" title="المساعد الذكي">🤖</button></header>
 <nav id="nav" class="tabbar"></nav>
@@ -80,7 +82,7 @@ body.dark .step.now{background:#3a2c1d}body.dark .rec svg,body.dark .imgs figure
 <div id="lb" onclick="this.style.display='none'"><img></div>
 <script>
 // إظهار أي خطأ على الشاشة (للتشخيص على الموبايل)
-const APPV="v8";
+const APPV="v9";
 window.addEventListener("error",e=>showErr((e.message||"خطأ")+" @"+(e.lineno||"")));
 window.addEventListener("unhandledrejection",e=>showErr("Promise: "+(e.reason&&e.reason.message||e.reason)));
 function showErr(m){let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99;background:#b23b3b;color:#fff;padding:8px;font-size:13px;direction:ltr";b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent="⚠ "+APPV+" "+m+" (اضغط للإخفاء — ابعت صورة منها)"}
