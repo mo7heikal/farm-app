@@ -88,6 +88,14 @@ body.dark .bub.me{background:#005c4b;color:#e9edef}body.dark .bub.bot{background
 .bf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}.bf .tm{margin:0}
 .lk{background:none;border:0;color:#027eb5;font:inherit;font-size:13px;cursor:pointer;padding:0}body.dark .lk{color:#53bdeb}
 .bub.live{opacity:.75;font-style:italic;border:1px dashed #25d366}.typing{font-style:italic;color:#667781!important}
+.spg{font-size:16px;margin-top:6px}
+.spcols{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch;align-items:flex-start}
+.spc{flex:0 0 165px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;border-top:4px solid var(--acc)}
+.sph{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}.spn{font-weight:bold;text-align:center}.spp{width:70px;text-align:center}
+.spr{display:flex;align-items:center;gap:6px;margin-bottom:5px}.spr span{width:18px;text-align:center}.spr input{text-align:center;padding:7px}
+.spf{border-top:2px solid var(--line);margin-top:6px;padding-top:6px;text-align:center}.spt{font-weight:bold;font-size:15px}
+.spdue{font-size:13px;margin-top:3px;border-radius:8px;padding:3px}.spdue.need{background:#fbeedd;color:var(--wr)}.spdue.over{background:#f6e1e1;color:var(--bad)}.spdue.ok{background:var(--acc2);color:var(--acc)}
+.spadd{flex:0 0 90px;min-height:120px;border:2px dashed var(--line);border-radius:12px;background:none;color:var(--acc);font:inherit;font-size:15px;cursor:pointer}
 @media print{nav,header .row,.btn,form.f,details:not([open]){display:none!important}}
 </style>
 </head>
@@ -103,7 +111,7 @@ body.dark .bub.me{background:#005c4b;color:#e9edef}body.dark .bub.bot{background
 <div id="lb" onclick="this.style.display='none'"><img></div>
 <script>
 // إظهار أي خطأ على الشاشة (للتشخيص على الموبايل)
-const APPV="v14";
+const APPV="v15";
 window.addEventListener("error",e=>showErr((e.message||"خطأ")+" @"+(e.lineno||"")));
 window.addEventListener("unhandledrejection",e=>showErr("Promise: "+(e.reason&&e.reason.message||e.reason)));
 function showErr(m){let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99;background:#b23b3b;color:#fff;padding:8px;font-size:13px;direction:ltr";b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent="⚠ "+APPV+" "+m+" (اضغط للإخفاء — ابعت صورة منها)"}
@@ -199,12 +207,13 @@ function totals(y,pid){const f=x=>(!y||String(x.date).startsWith(y))&&(!pid||x.p
 // ================= التنقل =================
 let tab=decodeURIComponent(location.hash.slice(1))||"home";
 const TABS={home:"الرئيسية",ai:"🤖 المساعد",history:"السجل التاريخي",harvest:"الحصاد والقسمة",store:"المخزن (بيع/شراء)",money:"الحسابات",advice:"نصائح ومواعيد",settings:"الإعدادات"};
-const BAR=[["home","🏠","الرئيسية"],["plots","📍","القطع"],["harvest","🌾","الحصاد"],["store","📦","المخزن"],["more","☰","المزيد"]];
-const MORE=[["history","📜","السجل التاريخي"],["money","💰","الحسابات"],["advice","💡","نصائح ومواعيد"],["ai","🤖","المساعد"],["settings","⚙","الإعدادات"]];
+const BAR=[["home","🏠","الرئيسية"],["plots","📍","القطع"],["harvest","🌾","الحصاد"],["split","⚖️","القسمة"],["more","☰","المزيد"]];
+const MORE=[["store","📦","المخزن"],["history","📜","السجل التاريخي"],["money","💰","الحسابات"],["advice","💡","نصائح ومواعيد"],["ai","🤖","المساعد"],["settings","⚙","الإعدادات"]];
 function render(){const [t,id]=tab.split(":");
  const act=t==="plot"?"plots":BAR.some(b=>b[0]===t)?t:"more";
  document.getElementById("nav").innerHTML=BAR.map(([k,i,n])=>`<button class="${k===act?"on":""}" onclick="${k==="more"?"openMore()":`go('${k}')`}"><i>${i}</i>${n}</button>`).join("");
  document.getElementById("app").innerHTML=(t==="plot"&&D.plots.some(p=>p.id===id))?plotPage(id):(P[t]||P.home)();
+ if(t==="split")spUpdate();
  document.getElementById("thb").textContent=document.body.classList.contains("dark")?"☀️":"🌙";}
 function openMore(){const it=(k,i,n,js)=>`<button class="mi" onclick="${js||`closeMore();go('${k}')`}"><i>${i}</i>${n}</button>`;
  document.getElementById("sheetin").innerHTML=`<h3 style="margin:0 0 10px">المزيد <span class="mut">(إصدار ${APPV})</span></h3><div class="mgrid">${MORE.map(([k,i,n])=>it(k,i,n)).join("")}
@@ -494,6 +503,39 @@ P.ai=()=>{const k=aiKey()/*nq*/,_Q=["إيه أنسب محصول أزرعه في 
  <select onchange="localStorage.setItem('farmApp.voiceName',this.value)">${[["Charon","رجالي هادي"],["Orus","رجالي واضح"],["Puck","رجالي حيوي"],["Kore","ستاتي هادي"],["Aoede","ستاتي ودود"]].map(([v,n])=>`<option value="${v}" ${(localStorage.getItem("farmApp.voiceName")||"Charon")===v?"selected":""}>${n}</option>`).join("")}</select></div>
  ${SR?"":`<p class="mut">🎤 للكلام: دوس على خانة الكتابة واستخدم زرار الميكروفون اللي في كيبورد الموبايل.</p>`}
  ${CHAT.length?`<button class="btn sm del" onclick="CHAT=[];localStorage.removeItem('farmApp.chat');render()">مسح المحادثة</button>`:""}</div>`};
+// ================= حاسبة القسمة (شكاير) =================
+const SPK="farmApp.split";
+let SP=JSON.parse(localStorage.getItem(SPK)||"null")||{title:"",people:[{name:"صلاح",pct:50,w:[]},{name:"المزارع",pct:50,w:[]}]};
+const spSave=()=>localStorage.setItem(SPK,JSON.stringify(SP));
+const num=v=>+(String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫,]/g,"."))||0;
+function spCalc(){const tot=SP.people.map(p=>p.w.reduce((a,x)=>a+num(x),0)),G=tot.reduce((a,b)=>a+b,0),P=SP.people.reduce((a,p)=>a+num(p.pct),0);
+ return {tot,G,P,due:SP.people.map(p=>G*num(p.pct)/100)}}
+function spUpdate(){const c=spCalc();
+ SP.people.forEach((p,i)=>{const d=c.due[i]-c.tot[i],e=document.getElementById("spt"+i),f=document.getElementById("spd"+i);
+  if(e)e.textContent=fmt(c.tot[i])+" كجم ("+p.w.filter(x=>num(x)).length+" شوال)";
+  if(f){f.textContent=Math.abs(d)<0.05?"✓ واخد حقه بالظبط":d>0?"باقي له "+fmt(d)+" كجم":"زيادة "+fmt(-d)+" كجم";f.className="spdue "+(Math.abs(d)<0.05?"ok":d>0?"need":"over")}});
+ const g=document.getElementById("spG");if(g)g.innerHTML=`الإجمالي: <b>${fmt(c.G)} كجم</b> · ${SP.people.reduce((a,p)=>a+p.w.filter(x=>num(x)).length,0)} شوال`+(Math.abs(c.P-100)>0.01?` <span class="tag b">مجموع النسب ${fmt(c.P)}% مش ١٠٠%</span>`:"");}
+function spInput(i,j,el){SP.people[i].w[j]=el.value;spSave();
+ // لو كتبت في آخر سطر، يضيف سطر فاضي جديد
+ if(j===SP.people[i].w.length-1&&el.value!==""){SP.people[i].w.push("");const box=document.getElementById("spw"+i);box.insertAdjacentHTML("beforeend",spRow(i,j+1,""))}
+ spUpdate()}
+const spRow=(i,j,v)=>`<div class="spr"><span class="mut">${j+1}</span><input inputmode="decimal" value="${esc(v)}" placeholder="وزن الشوال" oninput="spInput(${i},${j},this)" onkeydown="if(event.key==='Enter'){event.preventDefault();const n=this.parentNode.nextElementSibling;if(n)n.querySelector('input').focus()}"></div>`;
+P.split=()=>{SP.people.forEach(p=>{if(!p.w.length||p.w[p.w.length-1]!=="")p.w.push("")});
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">⚖️ حاسبة القسمة</h2>
+ <div class="row"><button class="btn sm sec" onclick="spEqual()">نسب متساوية</button><button class="btn sm sec" onclick="spShare()">📤 مشاركة</button><button class="btn sm del" onclick="if(confirm('تبدأ قسمة جديدة؟ الأوزان الحالية هتتمسح')){SP.people.forEach(p=>p.w=[]);SP.title='';spSave();render()}">قسمة جديدة</button></div></div>
+ <input style="margin-top:8px" placeholder="اسم القسمة (اختياري) — مثلًا: قمح ليبيار ٢٠٢٧" value="${esc(SP.title)}" oninput="SP.title=this.value;spSave()">
+ <p class="mut">اكتب نسبة كل واحد فوق، وكل ما توزن شوال اكتب وزنه في عمود اللي أخده. السطر الجديد بيظهر لوحده.</p>
+ <div id="spG" class="spg"></div></div>
+ <div class="spcols">${SP.people.map((p,i)=>`<div class="spc">
+  <div class="sph"><input class="spn" value="${esc(p.name)}" oninput="SP.people[${i}].name=this.value;spSave()" placeholder="الاسم">
+  <div class="row" style="gap:4px;flex-wrap:nowrap"><input class="spp" inputmode="decimal" value="${esc(p.pct)}" oninput="SP.people[${i}].pct=this.value;spSave();spUpdate()"><b>%</b>
+  ${SP.people.length>1?`<button class="lk" style="color:var(--bad)" onclick="if(confirm('حذف ${esc(p.name)}؟')){SP.people.splice(${i},1);spSave();render()}">✕</button>`:""}</div></div>
+  <div id="spw${i}">${p.w.map((v,j)=>spRow(i,j,v)).join("")}</div>
+  <div class="spf"><div id="spt${i}" class="spt"></div><div id="spd${i}" class="spdue"></div></div></div>`).join("")}
+  <button class="spadd" onclick="SP.people.push({name:'',pct:0,w:[]});spSave();render()">＋<br>إضافة شخص</button></div>`};
+function spEqual(){const n=SP.people.length,v=Math.round(10000/n)/100;SP.people.forEach(p=>p.pct=v);spSave();render()}
+function spShare(){const c=spCalc();const t=(SP.title?SP.title+"\n":"")+"القسمة — الإجمالي "+fmt(c.G)+" كجم\n"+SP.people.map((p,i)=>{const d=c.due[i]-c.tot[i];return `${p.name} (${fmt(num(p.pct))}%): أخد ${fmt(c.tot[i])} كجم في ${p.w.filter(x=>num(x)).length} شوال — حقه ${fmt(c.due[i])}${Math.abs(d)<0.05?" ✓":d>0?" — باقي له "+fmt(d):" — زيادة "+fmt(-d)}`}).join("\n");
+ if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert("اتنسخ ✓ — الصقه في واتساب"));else alert(t)}
 function historyItems(){const it=[];
  D.seasons.forEach(s=>it.push({date:s.sowDate,plot:s.plotId,k:"زراعة",ic:"🌱",t:`زراعة ${s.crop}${s.variety?" ("+s.variety+")":""} — ${fmt(s.area)} ط${s.farmer?" — المزارع: "+s.farmer:""}`}));
  D.harvests.forEach(h=>{const s=D.seasons.find(x=>x.id===h.seasonId)||{};it.push({date:h.date,plot:s.plotId,k:"حصاد",ic:"🌾",t:`حصاد ${s.crop||""}${h.product?" — "+h.product:""}: ${fmt(h.qty)} ${h.unit} — نصيبنا ${fmt(h.qty*h.share/100)}`})});
