@@ -93,7 +93,7 @@ header,body.dark header{background:#1e3822}header h1{display:flex;align-items:ce
 <div id="lb" onclick="this.style.display='none'"><img></div>
 <script>
 // إظهار أي خطأ على الشاشة (للتشخيص على الموبايل)
-const APPV="v12";
+const APPV="v13";
 window.addEventListener("error",e=>showErr((e.message||"خطأ")+" @"+(e.lineno||"")));
 window.addEventListener("unhandledrejection",e=>showErr("Promise: "+(e.reason&&e.reason.message||e.reason)));
 function showErr(m){let b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99;background:#b23b3b;color:#fff;padding:8px;font-size:13px;direction:ltr";b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent="⚠ "+APPV+" "+m+" (اضغط للإخفاء — ابعت صورة منها)"}
@@ -442,13 +442,14 @@ async function geminiSpeak(text){const k=aiKey();if(!k||!PLAYER)return false;con
  const rate=+((p.inlineData.mimeType||"").match(/rate=(\d+)/)||[0,24000])[1];PLAYER.src=wavURL(p.inlineData.data,rate);await PLAYER.play();return true}
 function deviceSay(t){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();
  (plain(t).match(/[^.!؟?\n]+[.!؟?\n]*/g)||[]).filter(x=>x.trim()).forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang="ar-EG";const v=arVoice();if(v)u.voice=v;speechSynthesis.speak(u)})}
-async function say(t,btn){stopSay();const id=++SPEAKING;speakUI(1);if(btn)btn.textContent="⏳ بيجهز الصوت…";
+async function say(t,btn){stopSay();const id=++SPEAKING;TTS_LOADING=true;speakUI(1);if(btn)btn.textContent="⏳ بيجهز الصوت…";
  let ok=false;try{ok=await geminiSpeak(plain(t).slice(0,1800))}catch(e){ok=false}
- if(id!==SPEAKING)return;if(!ok){speakUI(0);deviceSay(t)}if(btn)btn.textContent="🔊 اسمع"}
+ if(id!==SPEAKING)return;TTS_LOADING=false;if(!ok)deviceSay(t);if(btn)btn.textContent="🔊 اسمع"}
 function speakUI(on){const b=document.getElementById("stopv");if(b&&b.classList)b.classList.toggle("on",!!on)}
-if(PLAYER){PLAYER.onplay=()=>speakUI(1);PLAYER.onended=PLAYER.onpause=()=>speakUI(0)}
-setInterval(()=>{if("speechSynthesis" in window&&!(PLAYER&&!PLAYER.paused))speakUI(speechSynthesis.speaking)},500);
-function stopSay(){speakUI(0);SPEAKING++;if(PLAYER){PLAYER.pause()}if("speechSynthesis" in window)speechSynthesis.cancel()}
+if(PLAYER){PLAYER.onplay=()=>speakUI(1);PLAYER.onended=PLAYER.onpause=()=>{if(!TTS_LOADING)speakUI(0)}}
+let TTS_LOADING=false;
+setInterval(()=>speakUI(TTS_LOADING||(PLAYER&&!PLAYER.paused&&!PLAYER.ended)||("speechSynthesis" in window&&speechSynthesis.speaking)),400);
+function stopSay(){TTS_LOADING=false;speakUI(0);SPEAKING++;if(PLAYER){PLAYER.pause()}if("speechSynthesis" in window)speechSynthesis.cancel()}
 function arVoice(){const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang)),q=x=>/premium|enhanced|Majed|Tarik|Laila|Hamed|Shakir/i.test(x.name);
  return v.find(x=>/EG/i.test(x.lang)&&q(x))||v.find(q)||v.find(x=>/EG/i.test(x.lang))||v[0]}
 function unlockTTS(){if(PLAYER){PLAYER.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";PLAYER.play().catch(()=>{})}if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}
